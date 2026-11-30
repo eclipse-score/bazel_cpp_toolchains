@@ -16,6 +16,6 @@ cc_feature(
         "//features/native/default_compile_flags:dbg_compile_flags_args",
         "//features/native/default_compile_flags:opt_compile_flags_args",
     ],
-    feature_name = "default_compile_flags",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:default_compile_flags",
     visibility = ["//visibility:public"],
 )

@@ -45,6 +45,8 @@ _EBCLFSA_HI_FEATURES = [
     (":sysroot_link_flags", True),  # per-instance, see templates/BUILD.template
     ("@score_bazel_cpp_toolchains//features/native/use_pthread", True),
     ("@score_bazel_cpp_toolchains//features/native/markers:opt", False),
+    ("@score_bazel_cpp_toolchains//features/native/markers:fastbuild", False),
+    ("@score_bazel_cpp_toolchains//features/native/markers:static_link_cpp_runtimes", False),
     ("@score_bazel_cpp_toolchains//features/native/markers:supports_pic", True),
     ("@score_bazel_cpp_toolchains//features/native/pic", True),
     ("@score_bazel_cpp_toolchains//features/native/markers:supports_header_path_normalization", True),

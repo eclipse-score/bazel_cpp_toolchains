@@ -25,6 +25,6 @@ cc_args(
 cc_feature(
     name = "force_pic_flags",
     args = [":force_pic_flags_args"],
-    feature_name = "force_pic_flags",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:force_pic_flags",
     visibility = ["//visibility:public"],
 )

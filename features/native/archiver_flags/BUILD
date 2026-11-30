@@ -72,6 +72,6 @@ cc_feature(
         ":archiver_output_execpath_args",
         ":archiver_libraries_args",
     ],
-    feature_name = "archiver_flags",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:archiver_flags",
     visibility = ["//visibility:public"],
 )
