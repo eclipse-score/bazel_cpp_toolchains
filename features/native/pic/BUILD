@@ -32,6 +32,6 @@ cc_args(
 cc_feature(
     name = "pic",
     args = [":pic_args"],
-    feature_name = "pic",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:pic",
     visibility = ["//visibility:public"],
 )

@@ -28,7 +28,7 @@ def make_extra_compile_features(
         name = "extra_compile_flags",
         args = [":extra_compile_flags_args"],
         feature_name = "extra_compile_flags",
-        implies = ["@score_bazel_cpp_toolchains//features/native/default_compile_flags"],
+        implies = ["@rules_cc//cc/toolchains/features/legacy:default_compile_flags"],
     )
 
     cc_args(
@@ -41,7 +41,7 @@ def make_extra_compile_features(
         name = "extra_c_compile_flags",
         args = [":extra_c_compile_flags_args"],
         feature_name = "extra_c_compile_flags",
-        implies = ["@score_bazel_cpp_toolchains//features/native/default_compile_flags"],
+        implies = ["@rules_cc//cc/toolchains/features/legacy:default_compile_flags"],
     )
 
     cc_args(
@@ -54,5 +54,5 @@ def make_extra_compile_features(
         name = "extra_cxx_compile_flags",
         args = [":extra_cxx_compile_flags_args"],
         feature_name = "extra_cxx_compile_flags",
-        implies = ["@score_bazel_cpp_toolchains//features/native/default_compile_flags"],
+        implies = ["@rules_cc//cc/toolchains/features/legacy:default_compile_flags"],
     )

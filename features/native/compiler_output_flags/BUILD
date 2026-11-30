@@ -49,6 +49,6 @@ cc_feature(
         ":output_preprocess_file_args",
         ":output_file_args",
     ],
-    feature_name = "compiler_output_flags",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:compiler_output_flags",
     visibility = ["//visibility:public"],
 )

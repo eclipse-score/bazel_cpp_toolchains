@@ -25,6 +25,6 @@ cc_args(
 cc_feature(
     name = "fission_support",
     args = [":fission_support_args"],
-    feature_name = "fission_support",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:fission_support",
     visibility = ["//visibility:public"],
 )

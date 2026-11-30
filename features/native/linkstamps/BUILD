@@ -27,6 +27,6 @@ cc_args(
 cc_feature(
     name = "linkstamps",
     args = [":linkstamps_args"],
-    feature_name = "linkstamps",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:linkstamps",
     visibility = ["//visibility:public"],
 )

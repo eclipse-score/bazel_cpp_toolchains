@@ -83,6 +83,6 @@ cc_feature(
             ":dependency_file_qnx_implicit_args",
         ],
     }),
-    feature_name = "dependency_file",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:dependency_file",
     visibility = ["//visibility:public"],
 )

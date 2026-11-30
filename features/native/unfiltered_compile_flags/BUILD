@@ -32,6 +32,6 @@ cc_args(
 cc_feature(
     name = "unfiltered_compile_flags",
     args = [":unfiltered_compile_flags_args"],
-    feature_name = "unfiltered_compile_flags",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:unfiltered_compile_flags",
     visibility = ["//visibility:public"],
 )

@@ -34,25 +34,25 @@ cc_feature(
 
 cc_feature(
     name = "dbg",
-    feature_name = "dbg",
+    overrides = "@rules_cc//cc/toolchains/features:dbg",
     visibility = ["//visibility:public"],
 )
 
 cc_feature(
     name = "opt",
-    feature_name = "opt",
+    overrides = "@rules_cc//cc/toolchains/features:opt",
     visibility = ["//visibility:public"],
 )
 
 cc_feature(
     name = "fastbuild",
-    feature_name = "fastbuild",
+    overrides = "@rules_cc//cc/toolchains/features:fastbuild",
     visibility = ["//visibility:public"],
 )
 
 cc_feature(
     name = "coverage",
-    feature_name = "coverage",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:coverage",
     visibility = ["//visibility:public"],
 )
 
@@ -91,6 +91,6 @@ cc_feature(
 # Linked runtime control
 cc_feature(
     name = "static_link_cpp_runtimes",
-    feature_name = "static_link_cpp_runtimes",
+    overrides = "@rules_cc//cc/toolchains/features:static_link_cpp_runtimes",
     visibility = ["//visibility:public"],
 )

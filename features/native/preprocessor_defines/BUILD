@@ -26,6 +26,6 @@ cc_args(
 cc_feature(
     name = "preprocessor_defines",
     args = [":preprocessor_defines_args"],
-    feature_name = "preprocessor_defines",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:preprocessor_defines",
     visibility = ["//visibility:public"],
 )

@@ -28,6 +28,6 @@ cc_args(
 cc_feature(
     name = "fully_static_link",
     args = [":fully_static_link_args"],
-    feature_name = "fully_static_link",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:fully_static_link",
     visibility = ["//visibility:public"],
 )

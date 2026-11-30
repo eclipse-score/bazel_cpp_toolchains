@@ -27,6 +27,6 @@ cc_args(
 cc_feature(
     name = "library_search_directories",
     args = [":library_search_directories_args"],
-    feature_name = "library_search_directories",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:library_search_directories",
     visibility = ["//visibility:public"],
 )
