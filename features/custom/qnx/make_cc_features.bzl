@@ -12,7 +12,7 @@
 # *******************************************************************************
 
 _QNX_FEATURES = [
-    ("@score_bazel_cpp_toolchains//features/native/markers:dbg", False),  # Bazel auto-toggles via -c dbg
+    ("@score_bazel_cpp_toolchains//features/native/markers:dbg", False),
     ("@score_bazel_cpp_toolchains//features/native/markers:no_legacy_features", True),
     ("@score_bazel_cpp_toolchains//features/native/unfiltered_compile_flags", True),
     (":gcc_version_flags", True),  # per-instance, see templates/BUILD.template
@@ -41,7 +41,9 @@ _QNX_FEATURES = [
     ("@score_bazel_cpp_toolchains//features/native/user_link_flags", True),
     (":extra_link_flags", True),  # per-instance, see templates/BUILD.template
     ("@score_bazel_cpp_toolchains//features/native/markers:coverage", False),  # opt-in
-    ("@score_bazel_cpp_toolchains//features/native/markers:opt", False),  # Bazel auto-toggles via -c opt
+    ("@score_bazel_cpp_toolchains//features/native/markers:opt", False),
+    ("@score_bazel_cpp_toolchains//features/native/markers:fastbuild", False),
+    ("@score_bazel_cpp_toolchains//features/native/markers:static_link_cpp_runtimes", False),
     (":sdp_env", True),  # per-instance, see templates/BUILD.template
     ("@score_bazel_cpp_toolchains//features/native/markers:supports_dynamic_linker", True),
     ("@score_bazel_cpp_toolchains//features/native/markers:supports_pic", True),

@@ -100,6 +100,6 @@ cc_args(
 cc_feature(
     name = "libraries_to_link",
     args = [":libraries_to_link_args"],
-    feature_name = "libraries_to_link",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:libraries_to_link",
     visibility = ["//visibility:public"],
 )

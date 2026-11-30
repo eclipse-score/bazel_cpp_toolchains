@@ -27,6 +27,6 @@ cc_args(
 cc_feature(
     name = "user_compile_flags",
     args = [":user_compile_flags_args"],
-    feature_name = "user_compile_flags",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:user_compile_flags",
     visibility = ["//visibility:public"],
 )

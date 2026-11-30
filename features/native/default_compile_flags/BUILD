@@ -132,11 +132,6 @@ cc_feature_constraint(
     all_of = ["//features/native/markers:opt"],
 )
 
-cc_feature_constraint(
-    name = "is_fastbuild",
-    all_of = ["//features/native/markers:fastbuild"],
-)
-
 cc_args(
     name = "opt_compile_flags_args",
     actions = ["@rules_cc//cc/toolchains/actions:compile_actions"],
@@ -144,10 +139,7 @@ cc_args(
         "-O2",
         "-DNDEBUG",
     ],
-    requires_any_of = [
-        ":is_opt",
-        ":is_fastbuild",
-    ],
+    requires_any_of = [":is_opt"],
     visibility = ["//visibility:public"],
 )
 
@@ -183,6 +175,6 @@ cc_feature(
         ":dbg_compile_flags_args",
         ":opt_compile_flags_args",
     ],
-    feature_name = "default_compile_flags",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:default_compile_flags",
     visibility = ["//visibility:public"],
 )

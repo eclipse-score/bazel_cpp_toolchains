@@ -25,6 +25,6 @@ cc_args(
 cc_feature(
     name = "strip_debug_symbols",
     args = [":strip_debug_symbols_args"],
-    feature_name = "strip_debug_symbols",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:strip_debug_symbols",
     visibility = ["//visibility:public"],
 )

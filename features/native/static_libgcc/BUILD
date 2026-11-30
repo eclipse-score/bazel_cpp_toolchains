@@ -34,6 +34,6 @@ cc_args(
 cc_feature(
     name = "static_libgcc",
     args = [":static_libgcc_args"],
-    feature_name = "static_libgcc",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:static_libgcc",
     visibility = ["//visibility:public"],
 )
