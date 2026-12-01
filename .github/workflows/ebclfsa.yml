@@ -25,42 +25,36 @@ on:
   workflow_call:
 jobs:
   aarch64-ebclfsa-hi:
-    runs-on: ubuntu-24.04
     name: Bazel Test (Aarch64-Linux)(ebclfsa HI)
-    defaults:
-      run:
-        working-directory: ./tests
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v6
-      - name: Setup Bazel
-        uses: bazel-contrib/setup-bazel@0.18.0
-      - name: Install AArch64 userspace emulator
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends qemu-user
-      - name: Verify high-integrity configuration and restrictions
-        run: |
-          bazel test --lockfile_mode=error --config=aarch64-linux-ebclfsa-hi --test_lang_filters=-cc -- //:ebclfsa_hi_tests //:guardrail_tests
-      - name: Run high-integrity runtime test
-        run: |
-          bazel test --lockfile_mode=error --config=aarch64-linux-ebclfsa-hi --run_under=/usr/bin/qemu-aarch64 -- //ebclfsa_hi:runtime_test
+    uses: eclipse-score/cicd-workflows/.github/workflows/bazel.yml@00b5acc27d2d569526998a8d90a65c9b47cc6b6d # bazel/v0.2.0
+    with:
+      working-directory: tests
+      # Verify the high-integrity configuration and restrictions.
+      test-targets: //:ebclfsa_hi_tests //:guardrail_tests
+      test-args: --test_lang_filters=-cc
+      bazel-configs: aarch64-linux-ebclfsa-hi
+      cache-key: aarch64-linux-ebclfsa-hi
+  aarch64-ebclfsa-hi-runtime:
+    name: Bazel Test (Aarch64-Linux)(ebclfsa HI runtime)
+    uses: eclipse-score/cicd-workflows/.github/workflows/bazel.yml@00b5acc27d2d569526998a8d90a65c9b47cc6b6d # bazel/v0.2.0
+    with:
+      working-directory: tests
+      test-targets: //ebclfsa_hi:runtime_test
+      test-args: --run_under=/usr/bin/qemu-aarch64
+      bazel-configs: aarch64-linux-ebclfsa-hi
+      apt-packages: qemu-user
+      cache-key: aarch64-linux-ebclfsa-hi-runtime
   aarch64-ebclfsa:
-    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         config: [aarch64-linux-ebclfsa-2.0.0-beta2, aarch64-linux-ebclfsa-2.0.0-beta3]
     name: Bazel Build (Aarch64-Linux)(ebclfsa) ${{ matrix.config }}
-    defaults:
-      run:
-        working-directory: ./tests
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v6
-      - name: Setup Bazel
-        uses: bazel-contrib/setup-bazel@0.18.0
-      - name: Bazel Build (basic)
-        run: |
-          bazel build --lockfile_mode=error --config=${{ matrix.config }} -- //:language_and_standards_tests //:feature_verification_tests
-      - name: Guardrail (no legacy features)
-        run: |
-          bazel test --lockfile_mode=error --config=${{ matrix.config }} -- //:guardrail_tests
+    uses: eclipse-score/cicd-workflows/.github/workflows/bazel.yml@00b5acc27d2d569526998a8d90a65c9b47cc6b6d # bazel/v0.2.0
+    with:
+      working-directory: tests
+      build-targets: //:language_and_standards_tests //:feature_verification_tests
+      # Guardrail: no legacy features.
+      test-targets: //:guardrail_tests
+      bazel-configs: ${{ matrix.config }}
+      cache-key: ${{ matrix.config }}
