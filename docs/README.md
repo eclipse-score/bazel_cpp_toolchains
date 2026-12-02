@@ -30,6 +30,8 @@ revision; the public API and available packages can differ in older releases.
 - [Toolchain features](consumers/features.md): find supported features.
 - [Explicit-feature migration guide](consumers/migration_guide.md): adapt
   builds that depended on implicit legacy features.
+- [Analyze C/C++ code with CodeQL](consumers/codeql.md): make the Linux
+  compilers visible to CodeQL's build tracer.
 - [Overview](consumers/overview.md): understand the configuration model.
 
 ## Contributors

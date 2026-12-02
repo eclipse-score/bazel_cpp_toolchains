@@ -60,6 +60,7 @@ test_suite(
 test_suite(
     name = "guardrail_tests",
     tests = [
+        "//guardrails:compiler_wrapper_guard_test",
         "//guardrails:feature_lists_test",
         "//guardrails:no_legacy_features_guard_test",
         "//guardrails:sysroot_assembly_flags_guard_test",

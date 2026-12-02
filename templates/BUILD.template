@@ -20,6 +20,7 @@ load("@score_bazel_cpp_toolchains//features/native/extra_compile_flags:features.
 load("@score_bazel_cpp_toolchains//features/native/extra_link_flags:features.bzl", "make_extra_link_features")
 load("@score_bazel_cpp_toolchains//features/native/compiler_library_search_paths:features.bzl", "make_compiler_library_search_paths")
 load("@score_bazel_cpp_toolchains//features/native/sysroot_link_flags:features.bzl", "make_sysroot_link_flags")
+load("@score_bazel_cpp_toolchains//rules:compiler_wrapper.bzl", "compiler_wrapper")
 %{tc_custom_feature_load}
 load(":cc_toolchain_config.bzl", "cc_toolchain_config")
 
@@ -54,13 +55,13 @@ filegroup(
 
 cc_toolchain(
     name = "cc_toolchain",
-    all_files = "@%{tc_pkg_repo}//:all_files",
+    all_files = %{tc_compiler_files},
     ar_files = "@%{tc_pkg_repo}//:all_files",
-    as_files = "@%{tc_pkg_repo}//:all_files",
-    compiler_files = "@%{tc_pkg_repo}//:all_files",
+    as_files = %{tc_compiler_files},
+    compiler_files = %{tc_compiler_files},
     coverage_files = ":all_files",
     dwp_files = ":empty",
-    linker_files = "@%{tc_pkg_repo}//:all_files",
+    linker_files = %{tc_compiler_files},
     objcopy_files = ":empty",
     strip_files = "@%{tc_pkg_repo}//:all_files",
     toolchain_config = ":cc_toolchain_config",

@@ -118,7 +118,7 @@ def _impl(ctx):
     # TODO: Once https://github.com/bazelbuild/rules_cc/issues/351 is fixed remove this.
     tool_paths = [tool_path(name = "gcov", path = "gcov_wrapper")]
 
-    return cc_common.create_cc_toolchain_config_info(
+    config_info = cc_common.create_cc_toolchain_config_info(
         ctx = ctx,
         abi_version = "%{tc_abi_version}",
         abi_libc_version = "unknown",
@@ -134,6 +134,12 @@ def _impl(ctx):
         toolchain_identifier = "%{tc_identifier}",
         tool_paths = tool_paths,
     )
+
+    # The compilers are built for the exec configuration. Exposing them lets
+    # the toolchain BUILD file add exactly these artifacts to the action inputs
+    # when they are generated (the opt-in CodeQL compiler wrappers).
+    compilers = DefaultInfo(files = depset([ctx.executable.cc_binary, ctx.executable.cxx_binary]))
+    return [config_info, compilers]
 
 cc_toolchain_config = rule(
     implementation = _impl,

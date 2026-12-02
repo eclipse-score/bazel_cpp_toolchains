@@ -47,6 +47,8 @@ into repository rule invocations.
 
 Contains the repository rules that materialize a toolchain repository.
 `rules/gcc.bzl` renders BUILD and configuration files from templates.
+`rules/compiler_wrapper.bzl` and the `codeql_compiler_wrapper` flag in
+`rules/BUILD` implement the opt-in CodeQL compiler wrapper.
 
 `packages/`
 
