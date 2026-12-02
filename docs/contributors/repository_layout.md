@@ -60,8 +60,8 @@ required extra flags.
 Holds declarative `cc_feature` / `cc_args` toolchain-feature definitions built
 with `@rules_cc//cc/toolchains`. `features/native/` has one reusable target
 per toolchain feature (mirroring the legacy Bazel C++ features); the
-OS-specific `features/custom/linux/`, `features/custom/qnx/`, and
-`features/custom/ebclfsa_hi/` packages hold
+OS-specific `features/custom/linux/`, `features/custom/linux_clang/`,
+`features/custom/qnx/`, and `features/custom/ebclfsa_hi/` packages hold
 platform-only features (for example, QNX `sdp_env`, `gcc_version_flags`) plus the
 ordered `known_features`/`enabled_features` lists that
 `templates/BUILD.template` passes to `cc_toolchain_config`.

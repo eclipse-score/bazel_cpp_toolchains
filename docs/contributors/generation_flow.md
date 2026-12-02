@@ -34,8 +34,8 @@ toolchain repository through these steps:
    per-instance features created at generation time (extra compile/link
    flags, sysroot link flags, compiler library search paths) plus the
    ordered `known_features`/`enabled_features` lists from
-   `features/custom/linux/`, `features/custom/qnx/`, or
-   `features/custom/ebclfsa_hi/`, which reference the
+   `features/custom/linux/`, `features/custom/linux_clang/`,
+   `features/custom/qnx/`, or `features/custom/ebclfsa_hi/`, which reference the
    reusable `cc_feature` targets under `features/native/`.
 5. The consuming workspace enables the generated toolchain with
    `--extra_toolchains` and compatible platform constraints.
@@ -65,8 +65,8 @@ substituting OS-specific values (for example, `compiler`, `abi_version`,
 
 Defines the toolchain's `cc_feature` / `cc_args` targets with
 `@rules_cc//cc/toolchains`. `features/native/` holds one reusable target per
-toolchain feature; `features/custom/linux/`, `features/custom/qnx/`, and
-`features/custom/ebclfsa_hi/` hold platform-specific features plus the ordered
+toolchain feature; `features/custom/linux/`, `features/custom/linux_clang/`,
+`features/custom/qnx/`, and `features/custom/ebclfsa_hi/` hold platform-specific features plus the ordered
 `known_features`/`enabled_features`
 lists that `templates/BUILD.template` passes to `cc_toolchain_config`.
 

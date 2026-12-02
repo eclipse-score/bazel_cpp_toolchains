@@ -77,8 +77,8 @@ labels into the toolchain's feature list. It defines no features of its own.
   feature (`default_compile_flags`, `include_paths`, `pic`,
   `sysroot_link_flags`, ...), including the capability markers (`dbg`, `opt`,
   `supports_pic`, ...). These mirror Bazel's legacy C++ features one-for-one.
-- `features/custom/linux/`, `features/custom/qnx/`, and
-  `features/custom/ebclfsa_hi/`: OS-specific features
+- `features/custom/linux/`, `features/custom/linux_clang/`,
+  `features/custom/qnx/`, and `features/custom/ebclfsa_hi/`: OS-specific features
   not covered by the native set (QNX `sdp_env`, `gcc_version_flags`), plus
   `make_cc_features.bzl`, which defines the ordered `_LINUX_FEATURES` /
   `_QNX_FEATURES` / `_EBCLFSA_HI_FEATURES` lists of
@@ -89,7 +89,12 @@ labels into the toolchain's feature list. It defines no features of its own.
   `enabled_features` attributes — this is what the generated toolchain
   actually uses.
   The repository rule selects `ebclfsa_hi` for Linux toolchains with
-  `runtime_ecosystem = "ebclfsa-hi"`; otherwise it selects the target OS.
+  `runtime_ecosystem = "ebclfsa-hi"`, and `linux_clang` for other Linux
+  toolchains whose version matrix entry sets `"compiler": "clang"`;
+  otherwise it selects the target OS. `linux_clang` reuses the Linux feature
+  list and only swaps `default_compile_flags` for a variant without GCC-only
+  flags. The matrix `compiler` value (default `gcc`) also becomes the
+  `compiler` of the generated `cc_toolchain_config`.
   This keeps the restricted HI compile flags and feature list separate from
   generic Linux without changing platform OS constraints.
 - Per-instance features whose content is dynamic per toolchain instance —

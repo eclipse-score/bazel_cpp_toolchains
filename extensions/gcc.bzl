@@ -259,6 +259,7 @@ def _get_toolchains(tags):
             "sdk_version": tag.sdk_version,
             "sdp_to_link": tag.sdp_to_link,
             "sdp_version": tag.sdp_version,
+            "tc_compiler": "gcc",
             "tc_compiler_library_search_paths": tag.ld_library_paths,
             "tc_cpu": tag.target_cpu,
             "tc_extra_c_compile_flags": tag.extra_c_compile_flags,
@@ -293,6 +294,8 @@ def _apply_matrix_defaults(toolchain_info, matrix):
         toolchain_info["tc_extra_link_flags"] = matrix["extra_link_flags"]
     if "gcc_version" in matrix and not toolchain_info["gcc_version"]:
         toolchain_info["gcc_version"] = matrix["gcc_version"]
+    if "compiler" in matrix:
+        toolchain_info["tc_compiler"] = matrix["compiler"]
     if "compiler_library_search_paths" in matrix:
         toolchain_info["tc_compiler_library_search_paths"] = matrix["compiler_library_search_paths"]
 
@@ -550,6 +553,7 @@ def _impl(mctx):
             license_path = toolchain_info["tc_license_path"],
             sdk_version = toolchain_info["sdk_version"],
             sdp_version = toolchain_info["sdp_version"],
+            tc_compiler = toolchain_info["tc_compiler"],
             tc_compiler_library_search_paths = toolchain_info["tc_compiler_library_search_paths"],
             tc_cpu = toolchain_info["tc_cpu"],
             tc_identifier = toolchain_info["tc_identifier"],
