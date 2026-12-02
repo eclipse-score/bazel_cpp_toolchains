@@ -61,6 +61,13 @@ emits the final `BUILD`, `cc_toolchain_config.bzl`, and `gcov` wrapper files,
 substituting OS-specific values (for example, `compiler`, `abi_version`,
 `toolchain_identifier`) into the shared templates below.
 
+`rules/compiler_wrapper.bzl` and `rules/BUILD`
+
+Define the opt-in CodeQL compiler wrapper and its
+`//rules:codeql_compiler_wrapper` flag. Linux toolchain repositories declare a
+`compiler_wrapper` target for the C and C++ compiler and select them with the
+flag; see [Analyze C/C++ code with CodeQL](../consumers/codeql.md).
+
 `features/`
 
 Defines the toolchain's `cc_feature` / `cc_args` targets with
@@ -97,6 +104,13 @@ A single set of templates serves Linux, QNX, and the EBcLfSA high-integrity
 - Linux toolchains generate an extra `gcov_wrapper` script to work around how
   `rules_cc` integrates coverage. The gcov path uses the
   `{cpu}-unknown-linux-gnu-gcov` naming convention.
+- The CodeQL compiler wrappers are generated during analysis, not by the
+  repository rule, so they take the real compiler path from the package's
+  `:cc` and `:cxx` targets. They are built for the exec configuration of
+  `cc_toolchain_config`, which therefore returns its C and C++ compilers as
+  default outputs; the toolchain's compiler and linker files include that
+  target when the flag is set. Without the flag, every `select()` resolves to
+  the package labels used before.
 
 ## Version matrix responsibilities
 

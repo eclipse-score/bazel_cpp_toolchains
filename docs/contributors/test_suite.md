@@ -54,14 +54,15 @@ Otherwise, run them on the matching target platform.
 ## Guardrails
 
 The `//:guardrail_tests` suite checks feature lists, the explicit-feature
-contract, and assembly sysroot flags without executing target binaries. The
-suite includes the following tests:
+contract, assembly sysroot flags, and the CodeQL compiler wrapper selection
+without executing target binaries. The suite includes the following tests:
 
 | Test | Behavior |
 | --- | --- |
 | `feature_lists_test` | The Linux and EBcLfSA high-integrity feature lists stay independent. |
 | `no_legacy_features_guard_test` | The `no_legacy_features` marker is enabled, and no Bazel legacy features are active. |
 | `sysroot_assembly_flags_guard_test` | Assembly actions use `--sysroot=` and don't receive `-Wl,--sysroot`. The test applies to Linux targets only. |
+| `compiler_wrapper_guard_test` | Compile and link actions use the CodeQL compiler wrapper exactly when `//rules:codeql_compiler_wrapper` is set. The test applies to Linux targets only. |
 
 For failure interpretation, see
 [Guardrail tests](../../tests/guardrails/README.md).

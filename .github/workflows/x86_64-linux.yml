@@ -49,6 +49,9 @@ jobs:
       - name: Bazel Coverage
         run: |
           bazel coverage --lockfile_mode=error --config=x86_64-linux --combined_report=lcov -- //feature_verification:coverage_test
+      - name: Bazel Test (CodeQL compiler wrapper)
+        run: |
+          bazel test --lockfile_mode=error --config=x86_64-linux --@score_bazel_cpp_toolchains//rules:codeql_compiler_wrapper -- //:guardrail_tests //:language_and_standards_tests //:feature_verification_tests
   generic-x86_64-linux-gcc15:
     runs-on: ubuntu-24.04
     defaults:

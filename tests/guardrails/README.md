@@ -57,6 +57,15 @@ exit status and needs no target hardware.
   [`sysroot_assembly.S`](sysroot_assembly.S) because host headers can mask a
   missing sysroot. The test runs only on Linux targets
   (`target_compatible_with = ["@platforms//os:linux"]`).
+- `compiler_wrapper_guard_test` (defined in
+  [`compiler_wrapper_guard.bzl`](compiler_wrapper_guard.bzl)) resolves the
+  toolchain and checks the tools of the compile and link actions. Without
+  `--@score_bazel_cpp_toolchains//rules:codeql_compiler_wrapper`, they must be
+  the real compilers. With the flag, they must be the generated
+  `<compiler>_wrapper` scripts, and the scripts must be part of the toolchain
+  files. For the purpose of the flag, see
+  [Analyze C/C++ code with CodeQL](../../docs/consumers/codeql.md). The test
+  runs only on Linux targets.
 
 ## Run the guardrails
 
@@ -70,6 +79,13 @@ bazel test --config=aarch64-linux //:guardrail_tests
 
 The test binaries are host-runnable scripts, so cross-target configurations
 work without target hardware.
+
+To check the opt-in CodeQL compiler wrapper, add its flag:
+
+```bash
+bazel test --config=x86_64-linux \
+  --@score_bazel_cpp_toolchains//rules:codeql_compiler_wrapper //:guardrail_tests
+```
 
 The QNX test configurations set a QNX runner and filter to C++ tests, so they
 exclude the host-side guardrails. For the checks that run for each
@@ -121,6 +137,11 @@ To fix a failure of `no_legacy_features_guard_test`:
 2. Provide any behavior you need through an explicit feature instead of
    relying on a Bazel legacy default. For the supported extension mechanisms,
    see the [migration guide](../../docs/consumers/migration_guide.md).
+
+To fix a failure of `compiler_wrapper_guard_test`, check the `select()`
+expressions that `_get_compiler_wrapper_config()` in
+[`rules/gcc.bzl`](../../rules/gcc.bzl) generates for `cc_binary`, `cxx_binary`,
+and the compiler and linker files of `cc_toolchain`.
 
 To fix a failure of `sysroot_assembly_flags_guard_test`, check the
 `sysroot_link_flags` feature in

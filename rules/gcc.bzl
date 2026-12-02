@@ -26,6 +26,7 @@ _CANONICAL_REPO_TAG_SEPARATOR = "+"
 _PLACEHOLDER_TOOLCHAIN_PKG = "%{toolchain_pkg}%"
 _TRIPLE_AARCH64_QNX_FMT = "aarch64-unknown-nto-qnx{sdp}"
 _TRIPLE_GENERIC_QNX_FMT = "{cpu}-pc-nto-qnx{sdp}"
+_CODEQL_COMPILER_WRAPPER_SETTING = "@score_bazel_cpp_toolchains//rules:codeql_compiler_wrapper_enabled"
 
 def dict_union(x, y):
     """Merges two dictionaries into a new dictionary.
@@ -42,11 +43,76 @@ def dict_union(x, y):
     z.update(y)
     return z
 
-def _get_cc_config(rctx):
+def _select_codeql_compiler_wrapper(enabled, default):
+    """Returns a select() expression that picks `enabled` when the CodeQL compiler wrapper flag is set.
+
+    Args:
+        enabled: str, Starlark expression used when the flag is set.
+        default: str, Starlark expression used otherwise.
+
+    Returns:
+        str: The select() expression.
+    """
+    return """select({{
+        "{setting}": {enabled},
+        "//conditions:default": {default},
+    }})""".format(setting = _CODEQL_COMPILER_WRAPPER_SETTING, enabled = enabled, default = default)
+
+def _get_compiler_wrapper_config(rctx):
+    """Generates the opt-in CodeQL compiler wrapper targets for a Linux toolchain.
+
+    Returns empty targets and plain package labels for other operating systems
+    (QNX's qcc is dynamically linked and therefore already visible to CodeQL).
+    Without the flag, the select() expressions resolve to exactly the labels
+    used before, so default builds keep their command lines and inputs.
+
+    Args:
+        rctx: RepositoryContext object with toolchain attributes.
+
+    Returns:
+        A struct with the BUILD content for the wrapper targets and the
+        expressions for cc_binary, cxx_binary, and the compiler and linker files.
+    """
+    cc_binary = "\"@{}//:cc\"".format(rctx.attr.tc_pkg_repo)
+    cxx_binary = "\"@{}//:cxx\"".format(rctx.attr.tc_pkg_repo)
+    pkg_files = "\"@{}//:all_files\"".format(rctx.attr.tc_pkg_repo)
+    if rctx.attr.tc_os != _OS_LINUX:
+        return struct(targets = "", cc_binary = cc_binary, cxx_binary = cxx_binary, files = pkg_files)
+
+    targets = """
+compiler_wrapper(
+    name = "cc_wrapper",
+    compiler = {cc_binary},
+)
+
+compiler_wrapper(
+    name = "cxx_wrapper",
+    compiler = {cxx_binary},
+)
+
+# The wrappers come from cc_toolchain_config, which builds them for the exec
+# configuration that its compile and link command lines refer to.
+filegroup(
+    name = "codeql_compiler_files",
+    srcs = [
+        {pkg_files},
+        ":cc_toolchain_config",
+    ],
+)
+""".format(cc_binary = cc_binary, cxx_binary = cxx_binary, pkg_files = pkg_files)
+    return struct(
+        targets = targets,
+        cc_binary = _select_codeql_compiler_wrapper("\":cc_wrapper\"", cc_binary),
+        cxx_binary = _select_codeql_compiler_wrapper("\":cxx_wrapper\"", cxx_binary),
+        files = _select_codeql_compiler_wrapper("\":codeql_compiler_files\"", pkg_files),
+    )
+
+def _get_cc_config(rctx, compiler_wrapper_config):
     """Generates cc_toolchain_config filegroup and rule content for a toolchain.
 
     Args:
         rctx: RepositoryContext object with toolchain attributes.
+        compiler_wrapper_config: struct returned by _get_compiler_wrapper_config.
 
     Returns:
         str: BUILD file content defining filegroup and cc_toolchain_config.
@@ -59,12 +125,12 @@ filegroup(
         "gcov_wrapper",
     ]
 )
-
+{compiler_wrapper_targets}
 cc_toolchain_config(
     name = "cc_toolchain_config",
     ar_binary = "@{tc_pkg_repo}//:ar{tc_tool_suffix}",
-    cc_binary = "@{tc_pkg_repo}//:cc",
-    cxx_binary = "@{tc_pkg_repo}//:cxx",
+    cc_binary = {cc_binary},
+    cxx_binary = {cxx_binary},
     gcov_binary = "@{tc_pkg_repo}//:gcov{tc_tool_suffix}",
     strip_binary = "@{tc_pkg_repo}//:strip{tc_tool_suffix}",
     sysroot = "@{tc_pkg_repo}//:sysroot_dir",
@@ -78,6 +144,9 @@ cc_toolchain_config(
     visibility = ["//visibility:public"],
 )
 """.format(
+        compiler_wrapper_targets = compiler_wrapper_config.targets,
+        cc_binary = compiler_wrapper_config.cc_binary,
+        cxx_binary = compiler_wrapper_config.cxx_binary,
         tc_pkg_repo = rctx.attr.tc_pkg_repo,
         tc_cpu = rctx.attr.tc_cpu,
         tc_os = rctx.attr.tc_os,
@@ -245,7 +314,8 @@ def _impl(rctx):
             _OS_LINUX,
             _OS_QNX,
         ))
-    cc_toolchain_config = _get_cc_config(rctx)
+    compiler_wrapper_config = _get_compiler_wrapper_config(rctx)
+    cc_toolchain_config = _get_cc_config(rctx, compiler_wrapper_config)
 
     # Build constraint identifiers for toolchain registration
     tc_identifier_short_1 = ""
@@ -277,6 +347,7 @@ def _impl(rctx):
             "%{tc_custom_feature_load}": get_custom_cc_features_qnx(rctx, canonical_pkg_name)[0] if rctx.attr.tc_os == _OS_QNX else "",
             "%{tc_custom_features}": get_custom_cc_features_qnx(rctx, canonical_pkg_name)[1] if rctx.attr.tc_os == _OS_QNX else "",
             "%{cc_toolchain_config}": cc_toolchain_config,
+            "%{tc_compiler_files}": compiler_wrapper_config.files,
             "%{tc_cpu}": rctx.attr.tc_cpu,
             "%{tc_identifier}": tc_identifier,
             "%{tc_os}": rctx.attr.tc_os,
