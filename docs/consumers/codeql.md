@@ -19,21 +19,30 @@ extra configuration.
 
 ## Why the Linux compilers need a wrapper
 
-CodeQL's C/C++ build tracer loads itself into the build with `LD_PRELOAD`. It
-only sees programs started by a dynamically linked process, and it recognizes
-compilers by their executable name. The S-CORE GCC packages are statically
-linked, so a traced `bazel build` extracts no compilations.
+CodeQL's C/C++ build tracer is a shared library that the dynamic loader
+injects into each new process through `LD_PRELOAD`. Inside the process, it
+compares the executable name with known compiler names and, on a match,
+records the command line for extraction. A statically linked program never
+runs the dynamic loader, so the tracer never runs inside it. The S-CORE GCC
+packages are statically linked, so a traced `bazel build` extracts no
+compilations.
 
 The `@score_bazel_cpp_toolchains//rules:codeql_compiler_wrapper` flag makes
 every Linux toolchain call its compilers through a generated bash script. The
 script keeps the compiler's name with a `_wrapper` suffix, for example
 `x86_64-unknown-linux-gnu-gcc_wrapper`, and replaces itself with the real
-compiler. The tracer sees the script start and extracts the compilation.
+compiler through `exec`. Bash is dynamically linked, so the tracer runs inside
+the script, recognizes the compiler name and records the command line. The
+CodeQL extractor also calls the wrapper to read the compiler's built-in macros
+and include paths.
 
-The wrapper needs `/bin/bash` on the execution host, a dependency on a host
-library that the toolchains otherwise avoid. The flag is therefore off by
-default. Without it, the generated toolchains are unchanged: compile and link
-actions keep their command lines and inputs, so cached results stay valid.
+The compilers themselves stay statically linked and produce the same output.
+A dynamically linked compiler would be visible to the tracer without a
+wrapper, but it would make every build depend on the host's C library, which
+the static packages avoid. With the wrapper, only builds that set the flag
+depend on the host, through `/bin/bash`. The flag is therefore off by default.
+Without it, the generated toolchains are unchanged: compile and link actions
+keep their command lines and inputs, so cached results stay valid.
 
 ## Enable the wrapper
 
