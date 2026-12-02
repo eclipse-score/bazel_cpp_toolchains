@@ -287,23 +287,20 @@ VERSION_MATRIX = {
     },
     "aarch64-linux-sdk_2.0.0-beta3-ebclfsa": {
         "build_file": "@score_bazel_cpp_toolchains//packages/linux/aarch64/ebclfsa/2.0.0-beta3:ebclfsa.BUILD",
+        "compiler": "clang",
         "extra_c_compile_flags": [
+            "--target=aarch64-linux-gnu",
             "-nostdinc",
             "-isystem",
-            "external/%{toolchain_pkg}%/usr/lib/gcc-cross/aarch64-linux-gnu/14/include",
+            "external/%{toolchain_pkg}%/usr/lib/llvm-20/lib/clang/20/include",
             "-isystem",
             "external/%{toolchain_pkg}%/usr/aarch64-linux-gnu/include",
             "-isystem",
             "external/%{toolchain_pkg}%/usr/include/aarch64-linux-gnu",
-            "-L",
-            "external/%{toolchain_pkg}%/lib/aarch64-linux-gnu",
-            "-L",
-            "external/%{toolchain_pkg}%/usr/aarch64-linux-gnu/lib",
-            "-L",
-            "external/%{toolchain_pkg}%/usr/lib/x86_64-linux-gnu",
-            "--no-canonical-prefixes",
+            "-no-canonical-prefixes",
         ],
         "extra_cxx_compile_flags": [
+            "--target=aarch64-linux-gnu",
             "-nostdinc++",
             "-isystem",
             "external/%{toolchain_pkg}%/usr/aarch64-linux-gnu/include/c++/14",
@@ -313,32 +310,28 @@ VERSION_MATRIX = {
             "external/%{toolchain_pkg}%/usr/aarch64-linux-gnu/include/c++/14/backward",
             "-nostdinc",
             "-isystem",
-            "external/%{toolchain_pkg}%/usr/lib/gcc-cross/aarch64-linux-gnu/14/include",
+            "external/%{toolchain_pkg}%/usr/lib/llvm-20/lib/clang/20/include",
             "-isystem",
             "external/%{toolchain_pkg}%/usr/aarch64-linux-gnu/include",
             "-isystem",
             "external/%{toolchain_pkg}%/usr/include/aarch64-linux-gnu",
-            "-L",
-            "external/%{toolchain_pkg}%/lib/aarch64-linux-gnu",
-            "-L",
-            "external/%{toolchain_pkg}%/usr/aarch64-linux-gnu/lib",
-            "-L",
-            "external/%{toolchain_pkg}%/usr/lib/x86_64-linux-gnu",
-            "--no-canonical-prefixes",
+            "-no-canonical-prefixes",
         ],
         "extra_link_flags": [
+            "--target=aarch64-linux-gnu",
+            # Auto-detection would pick the GCC install through the SDK's top-level
+            # lib symlink and then miss the crt files under usr/aarch64-linux-gnu.
+            "--gcc-install-dir=external/%{toolchain_pkg}%/usr/lib/gcc-cross/aarch64-linux-gnu/14",
             "-B",
             "external/%{toolchain_pkg}%/usr/aarch64-linux-gnu/bin",
             "-L",
             "external/%{toolchain_pkg}%/lib/aarch64-linux-gnu",
             "-L",
             "external/%{toolchain_pkg}%/usr/aarch64-linux-gnu/lib",
-            "-L",
-            "external/%{toolchain_pkg}%/usr/lib/x86_64-linux-gnu",
             "-lm",
             "-ldl",
             "-lrt",
-            "--no-canonical-prefixes",
+            "-no-canonical-prefixes",
         ],
         # No `compiler_library_search_paths` on purpose: the SDK host binaries already
         # carry an $ORIGIN rpath to their own libraries, and exporting the SDK's
@@ -370,6 +363,16 @@ VERSION_MATRIX = {
             "run_patchelf --set-interpreter \"$loader\" \"$binary\" >/dev/null 2>&1 || true; " +
             "done; " +
             "rm -rf \"$tmp\"",
+            # libLLVM's RUNPATH hides clang's RPATH from its dependencies (e.g. libz3),
+            # and clang needs the SDK glibc together with the matching SDK loader.
+            "set -eu; sdk=$(pwd); libs=$sdk/usr/lib/x86_64-linux-gnu; " +
+            "loader=$libs/ld-linux-x86-64.so.2; " +
+            "tmp=$(mktemp -d); trap 'rm -rf \"$tmp\"' EXIT; " +
+            "cp \"$sdk/usr/bin/patchelf\" \"$tmp/patchelf\"; " +
+            "run_patchelf() { \"$loader\" --library-path \"$libs/sdk-libc:$libs\" \"$tmp/patchelf\" \"$@\"; }; " +
+            "run_patchelf --set-interpreter \"$loader\" usr/lib/llvm-20/bin/clang; " +
+            "run_patchelf --force-rpath --set-rpath \"$libs/sdk-libc:$libs\" usr/lib/llvm-20/bin/clang; " +
+            "run_patchelf --force-rpath --set-rpath '$ORIGIN/sdk-libc:$ORIGIN' \"$libs/libLLVM.so.20.1\"",
         ],
     },
 }

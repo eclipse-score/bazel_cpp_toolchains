@@ -225,6 +225,22 @@ def _get_canonical_pkg_name(rctx):
     else:
         return rctx.attr.tc_pkg_repo
 
+def _get_feature_os(rctx):
+    """Selects the custom feature set (features/custom/<name>) for the toolchain.
+
+    Args:
+        rctx: RepositoryContext object.
+
+    Returns:
+        str: Name of the custom feature directory.
+    """
+    if rctx.attr.tc_os == _OS_LINUX:
+        if rctx.attr.tc_runtime_ecosystem == "ebclfsa-hi":
+            return "ebclfsa_hi"
+        if rctx.attr.tc_compiler == "clang":
+            return "linux_clang"
+    return rctx.attr.tc_os
+
 def _impl(rctx):
     """Implementation of the gcc_toolchain repository rule.
 
@@ -280,7 +296,7 @@ def _impl(rctx):
             "%{tc_cpu}": rctx.attr.tc_cpu,
             "%{tc_identifier}": tc_identifier,
             "%{tc_os}": rctx.attr.tc_os,
-            "%{tc_feature_os}": "ebclfsa_hi" if rctx.attr.tc_os == _OS_LINUX and rctx.attr.tc_runtime_ecosystem == "ebclfsa-hi" else rctx.attr.tc_os,
+            "%{tc_feature_os}": _get_feature_os(rctx),
             "%{tc_pkg_repo}": rctx.attr.tc_pkg_repo,
             "%{tc_runtime_es}": rctx.attr.tc_runtime_ecosystem,
             "%{tc_version}": rctx.attr.gcc_version,
@@ -313,7 +329,7 @@ def _impl(rctx):
         "%{extra_cxx_compile_flags}": extra_cxx_compile_flags,
         "%{extra_link_flags_switch}": "True" if len(rctx.attr.extra_link_flags) else "False",
         "%{extra_link_flags}": extra_link_flags,
-        "%{tc_compiler}": "gcc",
+        "%{tc_compiler}": rctx.attr.tc_compiler,
         "%{tc_cpu}": _normalize_cpu(rctx.attr.tc_cpu),
         "%{tc_identifier}": "gcc",
         "%{tc_runtime_es}": rctx.attr.tc_runtime_ecosystem,
@@ -371,6 +387,7 @@ gcc_toolchain = repository_rule(
         "license_path": attr.string(doc = "Lincese path"),
         "sdk_version": attr.string(doc = "SDK version string"),
         "sdp_version": attr.string(doc = "SDP version string"),
+        "tc_compiler": attr.string(default = "gcc", values = ["gcc", "clang"], doc = "Compiler family of the Linux toolchain package."),
         "tc_compiler_library_search_paths": attr.string_list(doc = "Additional search path which compiler needs."),
         "tc_cpu": attr.string(doc = "Target platform CPU."),
         "tc_identifier": attr.string(doc = "Constraint to be used for toolchain definition (e.g. gcc_12.2.0)."),
