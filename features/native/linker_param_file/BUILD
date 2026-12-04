@@ -29,6 +29,6 @@ cc_args(
 cc_feature(
     name = "linker_param_file",
     args = [":linker_param_file_args"],
-    feature_name = "linker_param_file",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:linker_param_file",
     visibility = ["//visibility:public"],
 )

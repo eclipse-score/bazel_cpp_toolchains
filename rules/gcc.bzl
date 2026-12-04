@@ -14,11 +14,12 @@
 """ Module rule for defining GCC toolchains in Bazel.
 """
 
-load("@score_bazel_cpp_toolchains//rules:common.bzl", "get_flag_groups", "get_flag_strings", "label_list_to_string", "map_sdp_version")
+load("@score_bazel_cpp_toolchains//rules:common.bzl", "get_flag_groups", "get_flag_strings", "label_list_to_string", "map_sdp_version", "string_list_to_string")
 
 # Constants
 _OS_QNX = "qnx"
 _OS_LINUX = "linux"
+_CPU_X86_64 = "x86_64"
 _CPU_AARCH64 = "aarch64"
 _CPU_AARCH64LE = "aarch64le"
 _CANONICAL_REPO_SEPARATOR = "++"
@@ -42,60 +43,6 @@ def dict_union(x, y):
     z.update(y)
     return z
 
-def _get_cc_config(rctx):
-    """Generates cc_toolchain_config filegroup and rule content for a toolchain.
-
-    Args:
-        rctx: RepositoryContext object with toolchain attributes.
-
-    Returns:
-        str: BUILD file content defining filegroup and cc_toolchain_config.
-    """
-    return """
-filegroup(
-    name = "all_files",
-    srcs = [
-        "@{tc_pkg_repo}//:all_files",
-        "gcov_wrapper",
-    ]
-)
-
-# The gcov_wrapper lives in this repository, so it has to be added to the
-# package-provided coverage files for it to be available to coverage actions.
-filegroup(
-    name = "coverage_files",
-    srcs = [
-        "@{tc_pkg_repo}//:coverage_files{tc_tool_suffix}",
-        "gcov_wrapper",
-    ]
-)
-
-cc_toolchain_config(
-    name = "cc_toolchain_config",
-    ar_binary = "@{tc_pkg_repo}//:ar{tc_tool_suffix}",
-    cc_binary = "@{tc_pkg_repo}//:cc",
-    cxx_binary = "@{tc_pkg_repo}//:cxx",
-    gcov_binary = "@{tc_pkg_repo}//:gcov{tc_tool_suffix}",
-    strip_binary = "@{tc_pkg_repo}//:strip{tc_tool_suffix}",
-    sysroot = "@{tc_pkg_repo}//:sysroot_dir",
-    cxx_builtin_include_directories = ["@{tc_pkg_repo}//:cxx_builtin_include_directories{tc_tool_suffix}"],
-    target_cpu = "{tc_cpu}",
-    target_os = "{tc_os}",
-    known_features = _KNOWN_FEATURES,
-    enabled_features = _ENABLED_FEATURES,
-    extra_known_features = {tc_extra_known_features},
-    extra_enabled_features = {tc_extra_enabled_features},
-    visibility = ["//visibility:public"],
-)
-""".format(
-        tc_pkg_repo = rctx.attr.tc_pkg_repo,
-        tc_cpu = rctx.attr.tc_cpu,
-        tc_os = rctx.attr.tc_os,
-        tc_extra_known_features = label_list_to_string(rctx.attr.extra_known_features),
-        tc_extra_enabled_features = label_list_to_string(rctx.attr.extra_enabled_features),
-        tc_tool_suffix = rctx.attr.tc_tool_suffix,
-    )
-
 def get_custom_cc_features_qnx(rctx, canonical_pkg_name):
     """Returns the QNX-specific feature loads and generated feature declarations.
 
@@ -115,10 +62,7 @@ def get_custom_cc_features_qnx(rctx, canonical_pkg_name):
     target_dir = "/proc/self/cwd/external/{canonical_pkg}/target/qnx".format(canonical_pkg = canonical_pkg_name)
 
     # io_pkt_ddk's cc_args (unlike sdp_env's env) supports label resolution via
-    # `format`, so it references the package's own target_dir filegroup directly
-    # instead of a hardcoded path. Uses the plain declared repo name (like
-    # sysroot/cxx_builtin_include_directories above), not canonical_pkg_name --
-    # that form is only valid for on-disk "/proc/self/cwd/external/..." paths.
+    # `format`, so it references the package's own target_dir filegroup directly.
     target_dir_label = "@{tc_pkg_repo}//:target_dir".format(tc_pkg_repo = rctx.attr.tc_pkg_repo)
 
     custom_load = "\n".join([
@@ -255,7 +199,6 @@ def _impl(rctx):
             _OS_LINUX,
             _OS_QNX,
         ))
-    cc_toolchain_config = _get_cc_config(rctx)
 
     # Build constraint identifiers for toolchain registration
     tc_identifier_short_1 = ""
@@ -280,13 +223,36 @@ def _impl(rctx):
     compiler_library_search_paths = replace_placeholder(rctx.attr.tc_compiler_library_search_paths)
     compiler_library_search_paths_str = ":".join(["/proc/self/cwd/" + entry for entry in compiler_library_search_paths])
 
+    tc_absolute_builtin_include_directories = []
+    if rctx.attr.tc_os == _OS_QNX:
+        gcc_triple = "x86_64-pc-nto-qnx8.0.0" if rctx.attr.tc_cpu == _CPU_X86_64 else "aarch64-unknown-nto-qnx8.0.0"
+        include_directories = [
+            "host/linux/x86_64/usr/lib/gcc/{triple}/{version}/include".format(
+                triple = gcc_triple,
+                version = rctx.attr.gcc_version,
+            ),
+            "target/qnx/usr/include",
+            "target/qnx/usr/include/c++/v1",
+            "target/qnx/usr/include/devs",
+        ]
+        tc_absolute_builtin_include_directories = [
+            "/proc/self/cwd/external/{canonical_pkg}/{path}".format(
+                canonical_pkg = canonical_pkg_name,
+                path = include_directory,
+            )
+            for include_directory in include_directories
+        ]
+
     rctx.template(
         "BUILD",
         rctx.attr._cc_toolchain_build,
         {
             "%{tc_custom_feature_load}": get_custom_cc_features_qnx(rctx, canonical_pkg_name)[0] if rctx.attr.tc_os == _OS_QNX else "",
             "%{tc_custom_features}": get_custom_cc_features_qnx(rctx, canonical_pkg_name)[1] if rctx.attr.tc_os == _OS_QNX else "",
-            "%{cc_toolchain_config}": cc_toolchain_config,
+            "%{tc_absolute_builtin_include_directories}": string_list_to_string(tc_absolute_builtin_include_directories),
+            "%{tc_compiler}": "qcc" if rctx.attr.tc_os == _OS_QNX else "gcc",
+            "%{tc_extra_known_features}": label_list_to_string(rctx.attr.extra_known_features),
+            "%{tc_extra_enabled_features}": label_list_to_string(rctx.attr.extra_enabled_features),
             "%{tc_cpu}": rctx.attr.tc_cpu,
             "%{tc_identifier}": tc_identifier,
             "%{tc_suffix}": rctx.attr.tc_tool_suffix,
@@ -347,12 +313,6 @@ def _impl(rctx):
         }
         template_dict = dict_union(template_dict, extra_template_dict)
 
-    rctx.template(
-        "cc_toolchain_config.bzl",
-        rctx.attr.cc_toolchain_config,
-        template_dict,
-    )
-
     # There is an issue with gcov and cc_toolchain config.
     # See: https://github.com/bazelbuild/rules_cc/issues/351
     rctx.template(
@@ -366,9 +326,6 @@ def _impl(rctx):
 gcc_toolchain = repository_rule(
     implementation = _impl,
     attrs = {
-        "cc_toolchain_config": attr.label(
-            doc = "Path to the cc_config.bzl template file.",
-        ),
         "extra_c_compile_flags": attr.string_list(doc = "Extra/Additional C-specific compile flags."),
         "extra_compile_flags": attr.string_list(doc = "Extra/Additional compile flags."),
         "extra_cxx_compile_flags": attr.string_list(doc = "Extra/Additional C++-specific compile flags."),
@@ -389,7 +346,7 @@ gcc_toolchain = repository_rule(
         "tc_pkg_repo": attr.string(doc = "The label name of toolchain tarbal."),
         "tc_runtime_ecosystem": attr.string(doc = "Runtime ecosystem."),
         "tc_system_toolchain": attr.bool(doc = "Boolean flag to state if this is a system toolchain"),
-        "tc_tool_suffix": attr.string(doc = "Suffix appended to the package target names for tools (ar, gcov, strip), include directories (cxx_builtin_include_directories) and action file groups (ar_files, as_files, compiler_files, coverage_files, dwp_files, linker_files, objcopy_files, strip_files), e.g. `_x86_64` for QNX packages; empty for Linux packages."),
+        "tc_tool_suffix": attr.string(doc = "Suffix appended to the package target names for tools (ar, gcov, strip) and action file groups (ar_files, as_files, compiler_files, coverage_files, dwp_files, linker_files, objcopy_files, strip_files), e.g. `_x86_64` for QNX packages; empty for Linux packages."),
         "_cc_gcov_wrapper_script": attr.label(
             default = "@score_bazel_cpp_toolchains//templates:cc_gcov_wrapper.template",
         ),

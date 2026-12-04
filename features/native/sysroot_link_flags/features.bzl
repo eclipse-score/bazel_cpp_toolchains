@@ -32,12 +32,14 @@ def make_sysroot_link_flags(target_os, sysroot):
             name = "sysroot_link_flags_args",
             actions = ["@rules_cc//cc/toolchains/actions:link_actions"],
             args = ["-Wl,--sysroot={sysroot}"],
+            data = [],  # sysroot files already come with the package tool files
             sysroot = sysroot,
         )
 
         cc_sysroot(
             name = "sysroot_assembly_flags_args",
             actions = ["@rules_cc//cc/toolchains/actions:assembly_actions"],
+            data = [],  # sysroot files already come with the package tool files
             sysroot = sysroot,
         )
 

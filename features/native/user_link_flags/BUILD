@@ -27,6 +27,6 @@ cc_args(
 cc_feature(
     name = "user_link_flags",
     args = [":user_link_flags_args"],
-    feature_name = "user_link_flags",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:user_link_flags",
     visibility = ["//visibility:public"],
 )

@@ -69,6 +69,6 @@ cc_feature(
         "@platforms//os:linux": [":runtime_dirs_linux_args"],
         "@platforms//os:qnx": [":runtime_dirs_qnx_args"],
     }),
-    feature_name = "runtime_library_search_directories",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:runtime_library_search_directories",
     visibility = ["//visibility:public"],
 )

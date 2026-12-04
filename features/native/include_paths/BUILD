@@ -54,6 +54,6 @@ cc_feature(
         ":include_paths_args",
         ":system_include_paths_args",
     ],
-    feature_name = "include_paths",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:include_paths",
     visibility = ["//visibility:public"],
 )

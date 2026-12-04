@@ -31,6 +31,6 @@ cc_args(
 cc_feature(
     name = "random_seed",
     args = [":random_seed_args"],
-    feature_name = "random_seed",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:random_seed",
     visibility = ["//visibility:public"],
 )

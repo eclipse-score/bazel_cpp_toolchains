@@ -14,14 +14,18 @@
 """ C/C++ toolchain declaration for target platform.
 """
 
-load("@rules_cc//cc:defs.bzl", "cc_toolchain")
+load("@rules_cc//cc/toolchains:legacy_tool.bzl", "cc_legacy_tool")
+load("@rules_cc//cc/toolchains:args.bzl", "cc_args")
+load("@rules_cc//cc/toolchains:args_list.bzl", "cc_args_list")
+load("@rules_cc//cc/toolchains:tool.bzl", "cc_tool")
+load("@rules_cc//cc/toolchains:tool_map.bzl", "cc_tool_map")
+load("@rules_cc//cc/toolchains:toolchain.bzl", "cc_toolchain")
 load("@score_bazel_cpp_toolchains//features/custom/%{tc_feature_os}:make_cc_features.bzl", "get_feature_lists")
 load("@score_bazel_cpp_toolchains//features/native/extra_compile_flags:features.bzl", "make_extra_compile_features")
 load("@score_bazel_cpp_toolchains//features/native/extra_link_flags:features.bzl", "make_extra_link_features")
 load("@score_bazel_cpp_toolchains//features/native/compiler_library_search_paths:features.bzl", "make_compiler_library_search_paths")
 load("@score_bazel_cpp_toolchains//features/native/sysroot_link_flags:features.bzl", "make_sysroot_link_flags")
 %{tc_custom_feature_load}
-load(":cc_toolchain_config.bzl", "cc_toolchain_config")
 
 make_extra_compile_features(
     extra_compile_flags = %{tc_extra_compile_flags},
@@ -46,20 +50,94 @@ make_sysroot_link_flags(
 # the order-irrelevant subset that should start on. See get_feature_lists().
 _KNOWN_FEATURES, _ENABLED_FEATURES = get_feature_lists()
 
-%{cc_toolchain_config}
+cc_tool(
+    name = "cc_tool",
+    src = "@%{tc_pkg_repo}//:cc",
+    data = ["@%{tc_pkg_repo}//:compiler_files%{tc_suffix}"],
+)
+
+cc_tool(
+    name = "cxx_tool",
+    src = "@%{tc_pkg_repo}//:cxx",
+    data = ["@%{tc_pkg_repo}//:compiler_files%{tc_suffix}"],
+)
+
+cc_tool(
+    name = "link_tool",
+    src = "@%{tc_pkg_repo}//:cxx",
+    data = ["@%{tc_pkg_repo}//:linker_files%{tc_suffix}"],
+)
+
+cc_tool(
+    name = "ar_tool",
+    src = "@%{tc_pkg_repo}//:ar%{tc_suffix}",
+    data = ["@%{tc_pkg_repo}//:ar_files%{tc_suffix}"],
+)
+
+cc_tool(
+    name = "strip_tool",
+    src = "@%{tc_pkg_repo}//:strip%{tc_suffix}",
+    data = ["@%{tc_pkg_repo}//:strip_files%{tc_suffix}"],
+)
+
+# The gcov_wrapper lives in this repository, so it is attached to the gcov tool
+# together with the package-provided coverage files.
+cc_tool(
+    name = "gcov_tool",
+    src = "@%{tc_pkg_repo}//:gcov%{tc_suffix}",
+    data = [
+        "@%{tc_pkg_repo}//:coverage_files%{tc_suffix}",
+        "gcov_wrapper",
+    ],
+)
+
+cc_tool_map(
+    name = "tool_map",
+    tools = {
+        "@rules_cc//cc/toolchains/actions:assembly_actions": ":cc_tool",
+        "@rules_cc//cc/toolchains/actions:c_compile": ":cc_tool",
+        "@rules_cc//cc/toolchains/actions:cpp_compile_actions": ":cxx_tool",
+        "@rules_cc//cc/toolchains/actions:link_actions": ":link_tool",
+        "@rules_cc//cc/toolchains/actions:ar_actions": ":ar_tool",
+        "@rules_cc//cc/toolchains/actions:strip": ":strip_tool",
+        "@rules_cc//cc/toolchains/actions:gcov": ":gcov_tool",
+    },
+)
+
+# TODO: Once https://github.com/bazelbuild/rules_cc/issues/351 is fixed remove this.
+cc_legacy_tool(
+    name = "gcov_legacy_tool",
+    tool_name = "gcov",
+    path = "gcov_wrapper",
+)
+
+cc_args(
+    name = "builtin_include_allowlist_args",
+    actions = ["@rules_cc//cc/toolchains/actions:compile_actions"],
+    args = [],
+    allowlist_absolute_include_directories = %{tc_absolute_builtin_include_directories},
+)
+
+cc_args_list(
+    name = "toolchain_args",
+    args = [
+        "@rules_cc//cc/toolchains/args/strip_flags",
+        ":builtin_include_allowlist_args",
+    ],
+)
 
 cc_toolchain(
     name = "cc_toolchain",
-    all_files = "@%{tc_pkg_repo}//:all_files",
-    ar_files = "@%{tc_pkg_repo}//:ar_files%{tc_suffix}",
-    as_files = "@%{tc_pkg_repo}//:as_files%{tc_suffix}",
-    compiler_files = "@%{tc_pkg_repo}//:compiler_files%{tc_suffix}",
-    coverage_files = ":coverage_files",
-    dwp_files = "@%{tc_pkg_repo}//:dwp_files%{tc_suffix}",
-    linker_files = "@%{tc_pkg_repo}//:linker_files%{tc_suffix}",
-    objcopy_files = "@%{tc_pkg_repo}//:objcopy_files%{tc_suffix}",
-    strip_files = "@%{tc_pkg_repo}//:strip_files%{tc_suffix}",
-    toolchain_config = ":cc_toolchain_config",
+    args = [":toolchain_args"],
+    compiler = "%{tc_compiler}",
+    cpu = "%{tc_cpu}",
+    enabled_features = _ENABLED_FEATURES + %{tc_extra_enabled_features},
+    known_features = _KNOWN_FEATURES + %{tc_extra_known_features},
+    legacy_tools = [":gcov_legacy_tool"],
+    supports_param_files = True,
+    target_libc = "unknown",
+    target_system_name = "%{tc_cpu}-%{tc_os}",
+    tool_map = ":tool_map",
 )
 
 toolchain(
