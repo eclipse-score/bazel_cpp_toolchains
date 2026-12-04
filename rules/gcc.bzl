@@ -51,20 +51,47 @@ def _get_cc_config(rctx):
     Returns:
         str: BUILD file content defining filegroup and cc_toolchain_config.
     """
+    wrappers = ""
+    wrapper_files = ""
+    cc_binary = "@{}//:cc".format(rctx.attr.tc_pkg_repo)
+    cxx_binary = "@{}//:cxx".format(rctx.attr.tc_pkg_repo)
+    if rctx.attr.codeql_build:
+        wrappers = """
+compiler_wrapper(
+    name = "cc_wrapper",
+    compiler = "{cc_binary}",
+)
+
+compiler_wrapper(
+    name = "cxx_wrapper",
+    compiler = "{cxx_binary}",
+)
+
+compiler_wrapper_files(
+    name = "compiler_wrapper_files",
+    wrappers = [":cc_wrapper", ":cxx_wrapper"],
+)
+""".format(cc_binary = cc_binary, cxx_binary = cxx_binary)
+        wrapper_files = '"compiler_wrapper_files",'
+        cc_binary = ":cc_wrapper"
+        cxx_binary = ":cxx_wrapper"
+
     return """
+{wrappers}
 filegroup(
     name = "all_files",
     srcs = [
         "@{tc_pkg_repo}//:all_files",
         "gcov_wrapper",
+        {wrapper_files}
     ]
 )
 
 cc_toolchain_config(
     name = "cc_toolchain_config",
     ar_binary = "@{tc_pkg_repo}//:ar{tc_tool_suffix}",
-    cc_binary = "@{tc_pkg_repo}//:cc",
-    cxx_binary = "@{tc_pkg_repo}//:cxx",
+    cc_binary = "{cc_binary}",
+    cxx_binary = "{cxx_binary}",
     gcov_binary = "@{tc_pkg_repo}//:gcov{tc_tool_suffix}",
     strip_binary = "@{tc_pkg_repo}//:strip{tc_tool_suffix}",
     sysroot = "@{tc_pkg_repo}//:sysroot_dir",
@@ -79,6 +106,10 @@ cc_toolchain_config(
 )
 """.format(
         tc_pkg_repo = rctx.attr.tc_pkg_repo,
+        wrappers = wrappers,
+        wrapper_files = wrapper_files,
+        cc_binary = cc_binary,
+        cxx_binary = cxx_binary,
         tc_cpu = rctx.attr.tc_cpu,
         tc_os = rctx.attr.tc_os,
         tc_extra_known_features = label_list_to_string(rctx.attr.extra_known_features),
@@ -277,6 +308,8 @@ def _impl(rctx):
             "%{tc_custom_feature_load}": get_custom_cc_features_qnx(rctx, canonical_pkg_name)[0] if rctx.attr.tc_os == _OS_QNX else "",
             "%{tc_custom_features}": get_custom_cc_features_qnx(rctx, canonical_pkg_name)[1] if rctx.attr.tc_os == _OS_QNX else "",
             "%{cc_toolchain_config}": cc_toolchain_config,
+            "%{tc_wrapper_load}": 'load("@score_bazel_cpp_toolchains//rules:compiler_wrapper.bzl", "compiler_wrapper", "compiler_wrapper_files")' if rctx.attr.codeql_build else "",
+            "%{tc_action_files}": ":all_files" if rctx.attr.codeql_build else "@{}//:all_files".format(rctx.attr.tc_pkg_repo),
             "%{tc_cpu}": rctx.attr.tc_cpu,
             "%{tc_identifier}": tc_identifier,
             "%{tc_os}": rctx.attr.tc_os,
@@ -358,6 +391,7 @@ gcc_toolchain = repository_rule(
         "cc_toolchain_config": attr.label(
             doc = "Path to the cc_config.bzl template file.",
         ),
+        "codeql_build": attr.bool(doc = "Wrap compiler binaries for CodeQL tracing."),
         "extra_c_compile_flags": attr.string_list(doc = "Extra/Additional C-specific compile flags."),
         "extra_compile_flags": attr.string_list(doc = "Extra/Additional compile flags."),
         "extra_cxx_compile_flags": attr.string_list(doc = "Extra/Additional C++-specific compile flags."),

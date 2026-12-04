@@ -71,6 +71,15 @@ bazel test --config=aarch64-linux //:guardrail_tests
 The test binaries are host-runnable scripts, so cross-target configurations
 work without target hardware.
 
+To check compiler-wrapper selection, run the manual guard in both modes:
+
+```bash
+bazel test --config=x86_64-linux --repo_env=codeql_build=false \
+  //guardrails:codeql_wrapper_guard_test
+bazel test --config=x86_64-linux --repo_env=codeql_build=true \
+  --define=expect_codeql_wrappers=true //guardrails:codeql_wrapper_guard_test
+```
+
 The QNX test configurations set a QNX runner and filter to C++ tests, so they
 exclude the host-side guardrails. For the checks that run for each
 configuration, see

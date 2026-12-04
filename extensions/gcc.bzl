@@ -519,6 +519,7 @@ def _impl(mctx):
     Args:
         mctx: ModuleContext object holding module information.
     """
+    codeql_build = mctx.getenv("codeql_build", None) == "true"
     toolchains, archives = _get_info(mctx)
     for archive_info in archives:
         http_archive(
@@ -560,6 +561,7 @@ def _impl(mctx):
             tc_runtime_ecosystem = toolchain_info["tc_runtime_ecosystem"],
             gcc_version = toolchain_info["gcc_version"],
             cc_toolchain_config = toolchain_info["cc_toolchain_config"],
+            codeql_build = codeql_build,
             use_base_constraints_only = toolchain_info["use_base_constraints_only"],
         )
 

@@ -241,6 +241,20 @@ The test workspace under `tests/` provides complete `.bazelrc`
 configurations for this activation step, including an `x86_64-linux-gcc15` /
 `aarch64-linux-gcc15` config pair for the GCC 15.3.0 toolchain.
 
+### CodeQL builds
+
+For CodeQL tracing, set the repository environment variable `codeql_build` to
+`true` when invoking Bazel:
+
+```shell
+bazel build --repo_env=codeql_build=true //...
+```
+
+The extension then uses Bash wrappers for the C and C++ compiler drivers.
+The wrappers are disabled by default; only the exact value `true` enables them.
+Configure CodeQL's build tracing environment separately, including forwarding
+`LD_PRELOAD` to Bazel actions as required by CodeQL.
+
 ## Migration to the explicit-feature model
 
 The generated toolchains run under Bazel's explicit-feature model
