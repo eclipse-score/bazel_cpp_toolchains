@@ -25,34 +25,15 @@ on:
   workflow_call:
 jobs:
   generic-aarch64-linux:
-    runs-on: ubuntu-24.04
-    defaults:
-      run:
-        working-directory: ./tests
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v6
-      - name: Setup Bazel
-        uses: bazel-contrib/setup-bazel@0.18.0
-      - name: Bazel Build (basic)
-        run: |
-          bazel build --config=aarch64-linux -- //:language_and_standards_tests //:feature_verification_tests
-      - name: Guardrail (no legacy features)
-        run: |
-          bazel test --config=aarch64-linux -- //:guardrail_tests
-  generic-aarch64-linux-gcc15:
-    runs-on: ubuntu-24.04
-    defaults:
-      run:
-        working-directory: ./tests
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v6
-      - name: Setup Bazel
-        uses: bazel-contrib/setup-bazel@0.18.0
-      - name: Bazel Build (basic)
-        run: |
-          bazel build --config=aarch64-linux-gcc15 -- //:language_and_standards_tests //:feature_verification_tests
-      - name: Guardrail (no legacy features)
-        run: |
-          bazel test --config=aarch64-linux-gcc15 -- //:guardrail_tests
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [aarch64-linux, aarch64-linux-gcc15]
+    uses: eclipse-score/cicd-workflows/.github/workflows/bazel.yml@00b5acc27d2d569526998a8d90a65c9b47cc6b6d # bazel/v0.2.0
+    with:
+      working-directory: tests
+      build-targets: //:language_and_standards_tests //:feature_verification_tests
+      # Guardrail: no legacy features.
+      test-targets: //:guardrail_tests
+      bazel-configs: ${{ matrix.config }}
+      cache-key: ${{ matrix.config }}
