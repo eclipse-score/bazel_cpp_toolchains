@@ -42,6 +42,9 @@ def dict_union(x, y):
     z.update(y)
     return z
 
+def _codeql_build(rctx):
+    return rctx.getenv("codeql_build", "") == "true"
+
 def _get_cc_config(rctx):
     """Generates cc_toolchain_config filegroup and rule content for a toolchain.
 
@@ -55,7 +58,7 @@ def _get_cc_config(rctx):
     wrapper_files = ""
     cc_binary = "@{}//:cc".format(rctx.attr.tc_pkg_repo)
     cxx_binary = "@{}//:cxx".format(rctx.attr.tc_pkg_repo)
-    if rctx.attr.codeql_build:
+    if _codeql_build(rctx):
         wrappers = """
 compiler_wrapper(
     name = "cc_wrapper",
@@ -308,8 +311,8 @@ def _impl(rctx):
             "%{tc_custom_feature_load}": get_custom_cc_features_qnx(rctx, canonical_pkg_name)[0] if rctx.attr.tc_os == _OS_QNX else "",
             "%{tc_custom_features}": get_custom_cc_features_qnx(rctx, canonical_pkg_name)[1] if rctx.attr.tc_os == _OS_QNX else "",
             "%{cc_toolchain_config}": cc_toolchain_config,
-            "%{tc_wrapper_load}": 'load("@score_bazel_cpp_toolchains//rules:compiler_wrapper.bzl", "compiler_wrapper", "compiler_wrapper_files")' if rctx.attr.codeql_build else "",
-            "%{tc_action_files}": ":all_files" if rctx.attr.codeql_build else "@{}//:all_files".format(rctx.attr.tc_pkg_repo),
+            "%{tc_wrapper_load}": 'load("@score_bazel_cpp_toolchains//rules:compiler_wrapper.bzl", "compiler_wrapper", "compiler_wrapper_files")' if _codeql_build(rctx) else "",
+            "%{tc_action_files}": ":all_files" if _codeql_build(rctx) else "@{}//:all_files".format(rctx.attr.tc_pkg_repo),
             "%{tc_cpu}": rctx.attr.tc_cpu,
             "%{tc_identifier}": tc_identifier,
             "%{tc_os}": rctx.attr.tc_os,
@@ -391,7 +394,6 @@ gcc_toolchain = repository_rule(
         "cc_toolchain_config": attr.label(
             doc = "Path to the cc_config.bzl template file.",
         ),
-        "codeql_build": attr.bool(doc = "Wrap compiler binaries for CodeQL tracing."),
         "extra_c_compile_flags": attr.string_list(doc = "Extra/Additional C-specific compile flags."),
         "extra_compile_flags": attr.string_list(doc = "Extra/Additional compile flags."),
         "extra_cxx_compile_flags": attr.string_list(doc = "Extra/Additional C++-specific compile flags."),

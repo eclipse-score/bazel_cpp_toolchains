@@ -14,7 +14,7 @@
 """Generates a compiler entry point for build tracers."""
 
 def _compiler_wrapper_impl(ctx):
-    wrapper = ctx.actions.declare_file(ctx.label.name + ".sh")
+    wrapper = ctx.actions.declare_file(ctx.executable.compiler.basename + "_wrapper")
     compiler_path = "'" + ctx.executable.compiler.path.replace("'", "'\"'\"'") + "'"
     ctx.actions.expand_template(
         template = ctx.file._template,

@@ -24,19 +24,22 @@ def _impl(ctx):
         requested_features = ctx.features,
         unsupported_features = ctx.disabled_features,
     )
+
+    # The wrapper keeps the compiler's name: CodeQL's tracer recognises a
+    # compiler by the name of its process (e.g. `*gcc*`, `*g++*`).
     actions = [
-        (ACTION_NAMES.assemble, "cc_wrapper.sh"),
-        (ACTION_NAMES.preprocess_assemble, "cc_wrapper.sh"),
-        (ACTION_NAMES.c_compile, "cc_wrapper.sh"),
-        (ACTION_NAMES.cpp_compile, "cxx_wrapper.sh"),
-        (ACTION_NAMES.cpp_link_executable, "cxx_wrapper.sh"),
-        (ACTION_NAMES.cpp_link_dynamic_library, "cxx_wrapper.sh"),
-        (ACTION_NAMES.cpp_link_nodeps_dynamic_library, "cxx_wrapper.sh"),
+        (ACTION_NAMES.assemble, "gcc_wrapper"),
+        (ACTION_NAMES.preprocess_assemble, "gcc_wrapper"),
+        (ACTION_NAMES.c_compile, "gcc_wrapper"),
+        (ACTION_NAMES.cpp_compile, "g++_wrapper"),
+        (ACTION_NAMES.cpp_link_executable, "g++_wrapper"),
+        (ACTION_NAMES.cpp_link_dynamic_library, "g++_wrapper"),
+        (ACTION_NAMES.cpp_link_nodeps_dynamic_library, "g++_wrapper"),
     ]
     for action, wrapper in actions:
         tool = cc_common.get_tool_for_action(feature_configuration = features, action_name = action)
-        uses_wrapper = tool.endswith("/cc_wrapper.sh") or tool.endswith("/cxx_wrapper.sh")
-        if (ctx.attr.expect_wrappers and not tool.endswith("/" + wrapper)) or (not ctx.attr.expect_wrappers and uses_wrapper):
+        uses_wrapper = tool.endswith("_wrapper")
+        if (ctx.attr.expect_wrappers and not tool.endswith("-" + wrapper)) or (not ctx.attr.expect_wrappers and uses_wrapper):
             fail("{} uses unexpected tool {} (expect_wrappers = {})".format(action, tool, ctx.attr.expect_wrappers))
 
     script = ctx.actions.declare_file(ctx.label.name + ".sh")

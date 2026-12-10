@@ -252,6 +252,9 @@ bazel build --repo_env=codeql_build=true //...
 
 The extension then uses Bash wrappers for the C and C++ compiler drivers.
 The wrappers are disabled by default; only the exact value `true` enables them.
+The toolchain repositories read the variable themselves, so switching it does
+not change `MODULE.bazel.lock`. The wrappers keep the compiler's name with a
+`_wrapper` suffix, because CodeQL's tracer recognises a compiler by its name.
 Configure CodeQL's build tracing environment separately, including forwarding
 `LD_PRELOAD` to Bazel actions as required by CodeQL.
 
