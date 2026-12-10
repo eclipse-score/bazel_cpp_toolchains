@@ -265,6 +265,32 @@ The test workspace under `tests/` provides complete `.bazelrc`
 configurations for this activation step, including an `x86_64-linux-gcc15` /
 `aarch64-linux-gcc15` config pair for the GCC 15.3.0 toolchain.
 
+## Compiler wrapper
+
+Some build tools need to run the compilers through a wrapper, e.g. a build
+tracer that cannot see a statically linked compiler. The toolchains ship no
+wrapper. The caller provides the template and takes responsibility for it:
+
+```text
+build:trace --@score_bazel_cpp_toolchains//rules:compiler_wrapper_template=//tools:compiler_wrapper_template
+```
+
+The flag needs a target with exactly one file, e.g. a `filegroup`. A source
+file label does not work, because `select()` cannot compare it. In the
+template, `%{compiler}` becomes the shell-quoted path of the compiler:
+
+```bash
+#!/bin/bash
+exec %{compiler} "$@"
+```
+
+The generated wrappers keep the compiler's name with a `_wrapper` suffix,
+because build tracers such as CodeQL's recognise a compiler by its name. Without
+the flag, the toolchains call the compilers directly, with the same command
+lines and inputs as before. The flag is a build setting, so it does not change
+`MODULE.bazel.lock`. It applies to every toolchain of this module; set it only
+for Linux builds.
+
 ## Migration to the explicit-feature model
 
 The generated toolchains run under Bazel's explicit-feature model

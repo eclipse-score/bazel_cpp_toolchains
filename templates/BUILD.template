@@ -21,6 +21,7 @@ load("@score_bazel_cpp_toolchains//features/native/extra_link_flags:features.bzl
 load("@score_bazel_cpp_toolchains//features/native/compiler_library_search_paths:features.bzl", "make_compiler_library_search_paths")
 load("@score_bazel_cpp_toolchains//features/native/sysroot_link_flags:features.bzl", "make_sysroot_link_flags")
 %{tc_custom_feature_load}
+load("@score_bazel_cpp_toolchains//rules:compiler_wrapper.bzl", "compiler_wrapper", "exec_files")
 load(":cc_toolchain_config.bzl", "cc_toolchain_config")
 
 make_extra_compile_features(
@@ -50,13 +51,13 @@ _KNOWN_FEATURES, _ENABLED_FEATURES = get_feature_lists()
 
 cc_toolchain(
     name = "cc_toolchain",
-    all_files = "@%{tc_pkg_repo}//:all_files",
+    all_files = ":toolchain_all_files",
     ar_files = "@%{tc_pkg_repo}//:ar_files%{tc_suffix}",
-    as_files = "@%{tc_pkg_repo}//:as_files%{tc_suffix}",
-    compiler_files = "@%{tc_pkg_repo}//:compiler_files%{tc_suffix}",
+    as_files = ":toolchain_as_files",
+    compiler_files = ":toolchain_compiler_files",
     coverage_files = ":coverage_files",
     dwp_files = "@%{tc_pkg_repo}//:dwp_files%{tc_suffix}",
-    linker_files = "@%{tc_pkg_repo}//:linker_files%{tc_suffix}",
+    linker_files = ":toolchain_linker_files",
     objcopy_files = "@%{tc_pkg_repo}//:objcopy_files%{tc_suffix}",
     strip_files = "@%{tc_pkg_repo}//:strip_files%{tc_suffix}",
     toolchain_config = ":cc_toolchain_config",
