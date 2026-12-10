@@ -52,6 +52,63 @@ def _get_cc_config(rctx):
         str: BUILD file content defining filegroup and cc_toolchain_config.
     """
     return """
+# The compilers, or the caller's wrappers around them with
+# --@score_bazel_cpp_toolchains//rules:compiler_wrapper_template.
+compiler_wrapper(
+    name = "cc_wrapper",
+    compiler = "@{tc_pkg_repo}//:cc",
+    tags = ["manual"],
+)
+
+compiler_wrapper(
+    name = "cxx_wrapper",
+    compiler = "@{tc_pkg_repo}//:cxx",
+    tags = ["manual"],
+)
+
+alias(
+    name = "cc",
+    actual = select({{
+        "@score_bazel_cpp_toolchains//rules:compiler_wrapper_disabled": "@{tc_pkg_repo}//:cc",
+        "//conditions:default": ":cc_wrapper",
+    }}),
+)
+
+alias(
+    name = "cxx",
+    actual = select({{
+        "@score_bazel_cpp_toolchains//rules:compiler_wrapper_disabled": "@{tc_pkg_repo}//:cxx",
+        "//conditions:default": ":cxx_wrapper",
+    }}),
+)
+
+exec_files(
+    name = "compilers",
+    srcs = [":cc", ":cxx"],
+)
+
+# The package's file groups of the actions that call a compiler, plus the
+# compilers (or their wrappers) in the exec configuration.
+filegroup(
+    name = "toolchain_all_files",
+    srcs = ["@{tc_pkg_repo}//:all_files", ":compilers"],
+)
+
+filegroup(
+    name = "toolchain_as_files",
+    srcs = ["@{tc_pkg_repo}//:as_files{tc_tool_suffix}", ":compilers"],
+)
+
+filegroup(
+    name = "toolchain_compiler_files",
+    srcs = ["@{tc_pkg_repo}//:compiler_files{tc_tool_suffix}", ":compilers"],
+)
+
+filegroup(
+    name = "toolchain_linker_files",
+    srcs = ["@{tc_pkg_repo}//:linker_files{tc_tool_suffix}", ":compilers"],
+)
+
 filegroup(
     name = "all_files",
     srcs = [
@@ -73,8 +130,8 @@ filegroup(
 cc_toolchain_config(
     name = "cc_toolchain_config",
     ar_binary = "@{tc_pkg_repo}//:ar{tc_tool_suffix}",
-    cc_binary = "@{tc_pkg_repo}//:cc",
-    cxx_binary = "@{tc_pkg_repo}//:cxx",
+    cc_binary = ":cc",
+    cxx_binary = ":cxx",
     gcov_binary = "@{tc_pkg_repo}//:gcov{tc_tool_suffix}",
     strip_binary = "@{tc_pkg_repo}//:strip{tc_tool_suffix}",
     sysroot = "@{tc_pkg_repo}//:sysroot_dir",
