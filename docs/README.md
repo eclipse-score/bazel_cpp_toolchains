@@ -11,39 +11,85 @@
   SPDX-License-Identifier: Apache-2.0
 ----------------------------------------------------------------------------- -->
 
-# Documentation
+# Bazel C/C++ toolchains
 
-Choose a path based on whether you use an existing toolchain or develop
-toolchain support. This documentation covers this Bazel module, not a complete
-platform integration or compiler installation. It describes the source at this
-revision; the public API and available packages can differ in older releases.
+## Introduction
 
-## Consumers
+This overview is the starting point for consumers and contributors of the
+`score_bazel_cpp_toolchains` Bazel module. It explains the module's purpose,
+its configuration model based on a Bazel module extension, and the repository
+structure. It doesn't provide a toolchain setup or platform integration guide.
 
-- [Build with a Linux toolchain](consumers/getting_started.md): declare,
-  select, and verify a toolchain in your module.
-- [Integrate a QNX toolchain](consumers/qnx_integration.md): configure QNX
-  packages, authentication, licensing, and locally built SDPs.
-- [Authenticate QNX package downloads](consumers/qnx_authentication.md):
-  configure credentials for the selected package host.
-- [Extension API](consumers/extension_api.md): look up tags and attributes.
-- [Toolchain features](consumers/features.md): find supported features.
-- [Explicit-feature migration guide](consumers/migration_guide.md): adapt
-  builds that depended on implicit legacy features.
-- [Overview](consumers/overview.md): understand the configuration model.
+## Purpose and scope
 
-## Contributors
+The module provides Bazel C and C++ toolchain configurations for Linux and QNX.
+It separates the configuration of compilers, tools, flags, and platform
+constraints from the packages that supply the toolchain binaries.
 
-- [Add a toolchain variant](contributors/add_toolchain.md): follow the
-  package-to-validation workflow.
-- [Generation flow](contributors/generation_flow.md): understand how
-  declarations become toolchain repositories.
-- [Maintenance](contributors/maintenance.md): inspect feature and sysroot
-  wiring.
-- [Repository layout](contributors/repository_layout.md): find implementation
-  components.
-- [Tests and validation](contributors/tests_and_validation.md): choose and
-  run appropriate checks.
-- [Test suite reference](contributors/test_suite.md): look up individual tests.
-- [Maintain documentation](contributors/documentation.md): update and review
-  documentation with code changes.
+The repository doesn't contain compiler binaries. The module references
+packages for supported platforms and fetches them from external URLs. Some
+packages are private and restricted to authorized S-CORE committers and
+members. Packages can also require separate credentials or licenses.
+
+## Supported platforms
+
+The repository defines toolchains for x86_64 and AArch64 Linux and QNX
+targets. Linux configurations include runtime-specific variants such as
+AutoSD and EB corbos Linux for Safety Applications (EBcLfSA). The generated
+toolchains require an x86_64 Linux execution platform.
+
+Available packages, versions, and configurations depend on the module version
+you use. For the defaults in this repository revision, see the
+[version matrix](../packages/version_matrix.bzl).
+
+## Configuration model
+
+As a consumer, you declare a toolchain through the
+[`gcc` module extension](../extensions/gcc.bzl). The extension can select a
+default package from the version matrix or use an explicitly declared package.
+It creates repositories for the package and generated toolchain configuration.
+
+Bazel selects the toolchain using its target and execution platform
+constraints. Your project must make the generated toolchain available and
+select a compatible target platform.
+
+## Repository structure
+
+The main components are:
+
+- [`extensions/`](../extensions/): module extension and toolchain declarations.
+- [`packages/`](../packages/): default package metadata and BUILD descriptors.
+- [`rules/`](../rules/): repository rules and shared configuration helpers.
+- [`features/`](../features/): compiler and linker features for the toolchains.
+- [`templates/`](../templates/): templates for generated toolchain repositories.
+- [`tools/`](../tools/): package download and authentication helpers.
+- [`tests/`](../tests/): a separate Bazel workspace for toolchain validation.
+- [`docs/`](./): the documentation set that starts with this README.
+
+## Documentation map
+
+Use the documentation in this order to integrate a toolchain:
+
+1. Read this overview to understand the module's purpose, supported platforms,
+   configuration model, and repository structure.
+2. Follow [Integrate toolchains](integration.md) to add the module to your
+   Bazel project and register an x86_64 Linux toolchain. The guide shows how to
+   use either a default package or a custom package.
+3. Consult the following references when you need more configuration details.
+   You can use them in either order:
+
+   - [Extension API](extension.md): look up `gcc.toolchain` and `gcc.sdp`
+     attributes, package requirements, and feature injection.
+   - [Toolchain features](features.md): find feature behavior, default states,
+     and ways to configure features.
+
+The following topics are planned:
+
+- `requirements.md`: module dependencies and prerequisites for each toolchain.
+- `structure.md`: the purpose of each repository directory.
+- `validation.md`: test suites, the validation process, and
+  continuous integration (CI) quality gates.
+
+The documentation is organized by topic, rather than by consumer or
+contributor. Dedicated contributor guidance will cover the rules for adding
+or modifying a toolchain.
