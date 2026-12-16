@@ -115,8 +115,7 @@ cc_test(
 # incompatible with the autosd10 platform and is skipped there.
 #
 # The runtime check reads /proc/self/maps, which is Linux-specific and not
-# available on QNX, so the test is also skipped on QNX. The -static link flag
-# itself is still exercised by the build on QNX.
+# available on QNX, so the test is also skipped on QNX.
 cc_test(
     name = "fully_static_link_test",
     srcs = ["fully_static_link_test.cpp"],
@@ -137,8 +136,8 @@ cc_test(
 )
 
 # Test for: coverage, gcc_coverage_map_format, dependency_file features
-# Verifies that code coverage instrumentation is applied. Also used by both
-# Linux and QNX CI as the `bazel coverage` smoke test (build/link/execute/gcov
+# Verifies that code coverage instrumentation is applied. Linux CI also uses
+# this target for a `bazel coverage` smoke test (build/link/execute/gcov
 # end-to-end).
 cc_test(
     name = "coverage_test",

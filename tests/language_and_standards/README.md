@@ -15,8 +15,7 @@
 
 This directory contains tests that verify that the toolchain supports C and
 the C++ standard versions it declares. Use this page to run the tests. For
-individual tests, see the
-[test suite reference](../../docs/contributors/test_suite.md).
+individual tests, see the [test definitions](BUILD).
 
 Run the commands in this page from the `tests/` workspace root, not from this
 directory.
@@ -39,5 +38,5 @@ bazel test --config=x86_64-linux --test_output=all //language_and_standards:cpp2
 
 ## See also
 
-- [Test suite reference](../../docs/contributors/test_suite.md)
-- [Toolchain overview](../../docs/consumers/overview.md)
+- [Test suite definitions](../BUILD)
+- [Toolchain overview](../../docs/README.md)

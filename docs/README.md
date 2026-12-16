@@ -84,13 +84,10 @@ Use the documentation in this order to integrate a toolchain:
    - [Toolchain features](features.md): find feature behavior, default states,
      and ways to configure features.
 
-The following topics are planned:
+For contributors, [Develop and verify toolchains](toolchain-development.md)
+covers adding toolchains and platform support, running verification, and
+configuring CI gates.
 
-- `requirements.md`: module dependencies and prerequisites for each toolchain.
-- `structure.md`: the purpose of each repository directory.
-- `validation.md`: test suites, the validation process, and
-  continuous integration (CI) quality gates.
-
-The documentation is organized by topic, rather than by consumer or
-contributor. Dedicated contributor guidance will cover the rules for adding
-or modifying a toolchain.
+For module dependencies and toolchain prerequisites, see
+[Integrate toolchains](integration.md). For directory responsibilities, see
+[Repository structure](#repository-structure).

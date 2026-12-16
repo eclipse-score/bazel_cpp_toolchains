@@ -258,6 +258,13 @@ package, and an x86_64-hosted AArch64 crossland package. Set
 `runtime_ecosystem` to `autosd10` for either standard package or
 `autosd10-crossland` for crossland.
 
+The native AArch64 package contains AArch64 compiler binaries, while the
+generated toolchain requires an x86_64 Linux execution platform. To use it,
+that platform must also be able to execute AArch64 binaries, including their
+interpreter and runtime libraries. For an x86_64 execution platform without
+that support, use the crossland package instead. The repository's AutoSD
+workflow doesn't validate the native AArch64 configuration.
+
 Configure an AutoSD 10 toolchain with these steps:
 
 1. In `MODULE.bazel`, add the declarations and imports for the toolchains you
@@ -314,13 +321,22 @@ Configure an AutoSD 10 toolchain with these steps:
 
    ```bash
    bazel build --config=x86_64-linux-autosd10 //:TARGET
-   bazel build --config=aarch64-linux-autosd10 //:TARGET
    bazel build --config=aarch64-linux-autosd10-crossland //:TARGET
    ```
 
-Replace `//:TARGET` with a C++ target in your module. The AArch64
-configurations produce AArch64 binaries; run them on a compatible target or
-emulator, not on the x86_64 Linux execution platform.
+Replace `//:TARGET` with a C++ target in your module. The crossland
+configuration produces AArch64 binaries; run them on a compatible target or
+emulator, not directly on the x86_64 Linux execution platform.
+
+If the execution platform can also execute the native AArch64 compiler and its
+dependencies, build with the native AArch64 package:
+
+```bash
+bazel build --config=aarch64-linux-autosd10 //:TARGET
+```
+
+Replace `//:TARGET` with a C++ target in your module. The resulting binary
+also requires a compatible AArch64 target or emulator.
 
 #### Configure EBcLfSA
 
@@ -495,24 +511,27 @@ To configure the local SDP:
 
    Replace `SDP_DIRECTORY` with the copied SDP directory path.
 
-5. From your module root, run `bazel mod dump_repo_mapping ''` and find the
-   canonical name mapped to your generated QNX toolchain repository.
+5. From your module root, run `bazel mod dump_repo_mapping ''`.
 
-6. Run `bazel mod dump_repo_mapping TOOLCHAIN_REPOSITORY`, replacing
+6. In the output, find the canonical name mapped to your generated QNX
+   toolchain repository.
+
+7. Run `bazel mod dump_repo_mapping TOOLCHAIN_REPOSITORY`, replacing
    `TOOLCHAIN_REPOSITORY` with the canonical toolchain repository name.
-   Find the canonical name mapped to `qnx_sdp_8_0_5_pkg`. For another SDP
-   version, use its corresponding package name. This name can vary with your
-   module and Bazel setup; you don't need to import the SDP package in
-   `MODULE.bazel` to find it.
 
-7. For repeated builds, add the override to your home directory's `~/.bazelrc`
+8. In the output, find the canonical name mapped to `qnx_sdp_8_0_5_pkg`. For
+   another SDP version, use its corresponding package name. This name can vary
+   with your module and Bazel setup; you don't need to import the SDP package
+   in `MODULE.bazel` to find it.
+
+9. For repeated builds, add the override to your home directory's `~/.bazelrc`
    file. For example, the SDP 8.0.5 toolchain declared in this guide can use:
 
    ```text
    build --override_repository=score_bazel_cpp_toolchains++gcc+qnx_sdp_8_0_5_pkg="SDP_DIRECTORY"
    ```
 
-   See step 6 for the canonical package repository name to use here. Omit its
+   See step 8 for the canonical package repository name to use here. Omit its
    `@` prefix. Replace `SDP_DIRECTORY` with the absolute path to the copied
    directory.
 
