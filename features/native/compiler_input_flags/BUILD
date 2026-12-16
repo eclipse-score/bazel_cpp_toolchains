@@ -29,6 +29,6 @@ cc_args(
 cc_feature(
     name = "compiler_input_flags",
     args = [":compiler_input_flags_args"],
-    feature_name = "compiler_input_flags",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:compiler_input_flags",
     visibility = ["//visibility:public"],
 )

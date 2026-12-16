@@ -48,10 +48,10 @@ feature, though; some behavior is provided by other toolchain wiring:
   the extra_*_compile_flags include paths do not apply there) are emitted by
   the custom `sysroot_link_flags` feature. There is intentionally no legacy
   `sysroot` compile feature.
-- **Sysroot / system includes (QNX)** — The package's `sysroot_dir` is passed
-  as `builtin_sysroot`. System include roots come from
-  `cxx_builtin_include_directories` (SDP paths), and the SDP environment is
-  injected by the `sdp_env` feature.
+- **System includes (QNX)** — The rules-based toolchain allowlists the QNX
+  compiler and target include roots through `allowlist_absolute_include_directories`.
+  The generated paths match the QNX SDK layout and the absolute paths emitted by
+  `qcc`. The `sdp_env` feature supplies the QNX environment.
 
 When adding or auditing a feature, classify how each required behavior is
 provided: an **explicit feature** in the `features` list, **tool/sysroot wiring**
@@ -68,10 +68,9 @@ means a broken build rather than a silent fallback.
 ## Feature catalog (`features/`)
 
 `features/` holds the toolchain's `cc_feature` / `cc_args` definitions, built
-with `@rules_cc//cc/toolchains`. The
-`templates/cc_toolchain_config.bzl.template` file only implements the
-`cc_toolchain_config` rule and turns `known_features` / `enabled_features`
-labels into the toolchain's feature list. It defines no features of its own.
+with `@rules_cc//cc/toolchains`. The `templates/BUILD.template` file declares
+the rules-based toolchain and passes the ordered `known_features` and
+`enabled_features` lists to `cc_toolchain`. It defines no features of its own.
 
 - `features/native/`: one reusable `cc_feature`/`cc_args` target per toolchain
   feature (`default_compile_flags`, `include_paths`, `pic`,
@@ -85,9 +84,8 @@ labels into the toolchain's feature list. It defines no features of its own.
   `(label, initially_enabled)` pairs. Feature order determines command-line
   flag order, so change the order only on purpose. `get_feature_lists()`
   returns `(known_features, enabled_features)`, and `templates/BUILD.template`
-  passes those straight into `cc_toolchain_config`'s `known_features` /
-  `enabled_features` attributes — this is what the generated toolchain
-  actually uses.
+  passes those into `cc_toolchain`'s `known_features` and `enabled_features`
+  attributes — these lists configure the generated toolchain.
   The repository rule selects `ebclfsa_hi` for Linux toolchains with
   `runtime_ecosystem = "ebclfsa-hi"`; otherwise it selects the target OS.
   This keeps the restricted HI compile flags and feature list separate from

@@ -50,7 +50,7 @@ int main() {
     std::cout << "Testing fully_static_link feature (-static)..." << std::endl;
 
     // Note: the check must not rely on assert(), which is compiled out under
-    // -DNDEBUG (applied in both fastbuild and opt modes by this toolchain).
+    // -DNDEBUG (applied in opt mode by this toolchain).
     if (has_shared_object_mappings()) {
         std::cerr << "FAIL: shared object mapped; binary is not fully static"
                   << std::endl;

@@ -56,7 +56,7 @@ cc_feature(
         "@platforms//os:linux": [":linux_coverage_link_args"],
         "@platforms//os:qnx": [":qnx_coverage_link_args"],
     }),
-    feature_name = "gcc_coverage_map_format",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:gcc_coverage_map_format",
     requires_any_of = [":requires_coverage"],
     visibility = ["//visibility:public"],
 )

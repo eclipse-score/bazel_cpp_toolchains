@@ -34,6 +34,7 @@ bazel_dep(name = "score_bazel_platforms", version = "1.3.0")
 # *******************************************************************************
 bazel_dep(name = "rules_cc", version = "0.2.25")
 bazel_dep(name = "googletest", version = "1.17.0")
+bazel_dep(name = "score_cpp_policies", version = "0.1.3", dev_dependency = True)
 
 # *******************************************************************************
 # QNX unit-test runner (provides //src:run_under_qnx used to execute QNX test
@@ -69,6 +70,14 @@ gcc = use_extension("@score_bazel_cpp_toolchains//extensions:gcc.bzl", "gcc", de
 # *******************************************************************************
 gcc.toolchain(
     name = "score_gcc_toolchain_bp",
+    extra_known_features = [
+        "@score_cpp_policies//sanitizers/features:asan",
+        "@score_cpp_policies//sanitizers/features:debug_symbols",
+        "@score_cpp_policies//sanitizers/features:lsan",
+        "@score_cpp_policies//sanitizers/features:tsan",
+        "@score_cpp_policies//sanitizers/features:ubsan_base",
+        "@score_cpp_policies//sanitizers/features:ubsan_gcc",
+    ],
     target_cpu = "x86_64",
     target_os = "linux",
     use_base_constraints_only = True,
@@ -81,6 +90,14 @@ gcc.toolchain(
 # *******************************************************************************
 gcc.toolchain(
     name = "score_gcc_toolchain",
+    extra_known_features = [
+        "@score_cpp_policies//sanitizers/features:asan",
+        "@score_cpp_policies//sanitizers/features:debug_symbols",
+        "@score_cpp_policies//sanitizers/features:lsan",
+        "@score_cpp_policies//sanitizers/features:tsan",
+        "@score_cpp_policies//sanitizers/features:ubsan_base",
+        "@score_cpp_policies//sanitizers/features:ubsan_gcc",
+    ],
     target_cpu = "x86_64",
     target_os = "linux",
     use_default_package = True,
@@ -92,6 +109,14 @@ gcc.toolchain(
 # *******************************************************************************
 gcc.toolchain(
     name = "score_gcc_toolchain_15",
+    extra_known_features = [
+        "@score_cpp_policies//sanitizers/features:asan",
+        "@score_cpp_policies//sanitizers/features:debug_symbols",
+        "@score_cpp_policies//sanitizers/features:lsan",
+        "@score_cpp_policies//sanitizers/features:tsan",
+        "@score_cpp_policies//sanitizers/features:ubsan_base",
+        "@score_cpp_policies//sanitizers/features:ubsan_gcc",
+    ],
     target_cpu = "x86_64",
     target_os = "linux",
     use_default_package = True,

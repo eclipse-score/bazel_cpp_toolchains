@@ -210,14 +210,15 @@ The archive that you build from a `qnx_sdp` target already contains the
 `BUILD.bazel` file that the generated toolchain needs, so you don't need to
 set `build_file`. If you provide your own BUILD file with the `build_file`
 attribute, make sure that it is compatible. The generated configuration
-expects the targets `cc`, `cxx`, `all_files`, `sysroot_dir`, and `target_dir`,
-and the CPU-suffixed targets `ar_CPU`, `gcov_CPU`, `strip_CPU`,
-`cxx_builtin_include_directories_CPU`, and the file groups `ar_files_CPU`,
+expects the targets `cc`, `cxx`, and `target_dir`, and the CPU-suffixed targets
+`ar_CPU`, `gcov_CPU`, `strip_CPU`, and the file groups `ar_files_CPU`,
 `as_files_CPU`, `compiler_files_CPU`, `coverage_files_CPU`, `dwp_files_CPU`,
 `linker_files_CPU`, `objcopy_files_CPU`, and `strip_files_CPU`, where `CPU` is
-`x86_64` or `aarch64`. For the full list, see
+`x86_64` or `aarch64`. The QNX SDK must use the standard GCC and target include
+directory layout so the generated toolchain can allowlist those paths. For the
+full list, see
 [Package targets that the toolchain requires](extension_api.md#package-targets-that-the-toolchain-requires).
-The package must also contain the expected host tools and target headers and
+The package must also contain the expected host tools, target headers, and
 libraries.
 
 ## Select an SDP version
