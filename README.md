@@ -18,15 +18,11 @@ toolchain packages. It does not contain compiler binaries.
 
 ## Use a toolchain
 
-If you maintain a Bazel module that uses these toolchains, start with
-[Build with a Linux toolchain](docs/consumers/getting_started.md). For QNX,
-see [Integrate a QNX toolchain](docs/consumers/qnx_integration.md).
+For an overview and suggested reading order, start with the
+[documentation](docs/README.md). To add a toolchain to your Bazel module, see
+[Integrate toolchains](docs/integration.md).
 
 ## Develop toolchain support
 
-If you maintain this repository or add a toolchain variant, start with
-[Add a toolchain variant](docs/contributors/add_toolchain.md). See
-[Tests and validation](docs/contributors/tests_and_validation.md) for the
-test workspace and execution requirements.
-
-For the complete documentation map, see [Documentation](docs/README.md).
+The [`tests/`](tests/) directory contains a separate Bazel workspace for
+toolchain validation.
