@@ -13,20 +13,17 @@
 
 # S-CORE Bazel C/C++ toolchains
 
-This repository provides Bazel configuration for external Linux and QNX C/C++
-toolchain packages. It does not contain compiler binaries.
+Use this repository to integrate Linux and QNX C/C++ toolchain packages into a
+Bazel module or to develop and verify toolchain support. It provides toolchain
+configuration, not compiler binaries.
 
 ## Use a toolchain
 
-If you maintain a Bazel module that uses these toolchains, start with
-[Build with a Linux toolchain](docs/consumers/getting_started.md). For QNX,
-see [Integrate a QNX toolchain](docs/consumers/qnx_integration.md).
+For an overview and suggested reading order, start with the
+[documentation](docs/README.md). To add a toolchain to your Bazel module, see
+[Integrate toolchains](docs/integration.md).
 
 ## Develop toolchain support
 
-If you maintain this repository or add a toolchain variant, start with
-[Add a toolchain variant](docs/contributors/add_toolchain.md). See
-[Tests and validation](docs/contributors/tests_and_validation.md) for the
-test workspace and execution requirements.
-
-For the complete documentation map, see [Documentation](docs/README.md).
+See [Develop and verify toolchains](docs/toolchain-development.md) for adding
+toolchains, running validation, and configuring CI gates.
