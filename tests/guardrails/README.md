@@ -19,10 +19,11 @@ toolchain features or sysroot handling.
 
 The suite protects the **explicit-feature model** of the toolchains. The Linux,
 QNX, and EBcLfSA high-integrity (HI) toolchains enable the `no_legacy_features`
-marker, so Bazel injects none of its implicit legacy C/C++ features. Every flag
-comes from a feature that this repository defines explicitly. For background,
-see the [feature reference](../../docs/consumers/features.md) and the
-[migration guide](../../docs/consumers/migration_guide.md).
+marker, so Bazel injects none of its implicit legacy C/C++ features. Flags come
+from explicitly configured features and other toolchain wiring. Consumers can
+also inject features defined outside this repository. For background, see the
+[feature reference](../../docs/features.md) and
+[feature injection](../../docs/extension.md#feature-injection).
 
 This page doesn't cover the functional tests in `tests/feature_verification/`.
 The guardrails check the explicit-feature contract only and don't replace
@@ -74,7 +75,7 @@ work without target hardware.
 The QNX test configurations set a QNX runner and filter to C++ tests, so they
 exclude the host-side guardrails. For the checks that run for each
 configuration, see
-[Test and validate toolchains](../../docs/contributors/tests_and_validation.md)
+[Verify the toolchain](../../docs/toolchain-development.md#verify-the-toolchain)
 and the workflows in [`.github/workflows/`](../../.github/workflows/).
 
 ## Interpret a failure
@@ -120,7 +121,7 @@ To fix a failure of `no_legacy_features_guard_test`:
 
 2. Provide any behavior you need through an explicit feature instead of
    relying on a Bazel legacy default. For the supported extension mechanisms,
-   see the [migration guide](../../docs/consumers/migration_guide.md).
+   see [Feature injection](../../docs/extension.md#feature-injection).
 
 To fix a failure of `sysroot_assembly_flags_guard_test`, check the
 `sysroot_link_flags` feature in

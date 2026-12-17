@@ -11,27 +11,28 @@
 # SPDX-License-Identifier: Apache-2.0
 # *******************************************************************************
 
-"""Opt-in (disabled-by-default) toolchain feature tests.
+"""Manual tests for conditional Linux toolchain features.
 
-Each target below exercises one of the opt-in features added to the Linux
-toolchain. The features are disabled by default, so every target enables its
-feature explicitly via the `features` attribute. Some features only emit flags
-when an additional build mode is active (e.g. fission or force-pic); the exact
-command needed to make each feature take effect is documented on the target.
+These targets select features explicitly through their `features` attributes.
+The generic Linux toolchain enables the tested features by default, but some
+emit flags only when a build mode or other inputs are present. The
+`static_libgcc` feature also requires `static_link_cpp_runtimes`, which the
+generic Linux profile doesn't register. See each target's comments for its
+requirements.
 
 All targets are tagged "manual" so that:
-  * CI wildcard runs (`bazel test //...`) skip them, and
+  * wildcard runs (`bazel test //...`) skip them, and
   * they are NOT part of the `//:feature_verification_tests` suite.
 
-Run them explicitly on demand, e.g.:
-    bazel test --config x86_64-linux \\
-        //feature_verification/opt_in_features:fully_static_link_test
+Run them explicitly, for example:
+    bazel test --config x86_64-linux --force_pic \\
+        //feature_verification/opt_in_features:force_pic_flags_test
 """
 
 load("@rules_cc//cc:defs.bzl", "cc_test")
 
 # ---------------------------------------------------------------------------
-# Compile-side opt-in features
+# Compile-side features
 # ---------------------------------------------------------------------------
 
 # per_object_debug_info -> "-gsplit-dwarf -g" (fission split DWARF).
@@ -55,7 +56,7 @@ cc_test(
 )
 
 # ---------------------------------------------------------------------------
-# Link-side opt-in features
+# Link-side features
 # ---------------------------------------------------------------------------
 
 # fission_support -> "-Wl,--gdb-index". Only emitted when fission is active:
