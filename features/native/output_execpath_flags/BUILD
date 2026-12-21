@@ -29,6 +29,6 @@ cc_args(
 cc_feature(
     name = "output_execpath_flags",
     args = [":output_execpath_flags_args"],
-    feature_name = "output_execpath_flags",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:output_execpath_flags",
     visibility = ["//visibility:public"],
 )

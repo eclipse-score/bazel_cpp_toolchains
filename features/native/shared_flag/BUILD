@@ -24,6 +24,6 @@ cc_args(
 cc_feature(
     name = "shared_flag",
     args = [":shared_flag_args"],
-    feature_name = "shared_flag",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:shared_flag",
     visibility = ["//visibility:public"],
 )

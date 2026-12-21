@@ -67,8 +67,9 @@ or `extra_enabled_features` attributes; see
 
 - **`unfiltered_compile_flags`** (both) — Redacts `__DATE__`/`__TIME__`/`__TIMESTAMP__`
   for reproducible builds.
-- **`default_compile_flags`** (both) — Core compile flags plus `dbg`/`opt`
-  build-mode variants (exact flags differ per target).
+- **`default_compile_flags`** (both) — Core compile flags plus build-mode
+  variants: `dbg` uses `-Og -g3`, `opt` uses `-O2 -DNDEBUG`, and `fastbuild`
+  does not add those mode-specific flags (exact core flags differ per target).
 - **`pic`** (both) — Emits `-fPIC` when the `pic` build variable is available.
 - **`random_seed`** (both) — Emits `-frandom-seed=<output_file>` for
   deterministic output.

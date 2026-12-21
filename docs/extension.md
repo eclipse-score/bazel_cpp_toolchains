@@ -163,15 +163,16 @@ for download authentication.
 
 ### Package targets that the toolchain requires
 
-The generated toolchain reads targets from the package repository. If you
-supply your own `build_file`, define the following targets in it:
+The generated toolchain reads tools and action input groups from the package
+repository. If you supply your own `build_file`, define the following targets
+in it:
 
-- `cc`, `cxx`, `all_files`, `sysroot_dir`: used without a suffix.
-- `ar`, `gcov`, `strip`, `cxx_builtin_include_directories`: tools and include
-  directories.
+- `cc`, `cxx`: compiler tools, used without a suffix.
+- `ar`, `gcov`, `strip`: tools. The extension adds a CPU suffix for QNX packages.
+- `sysroot_dir`: the Linux sysroot used by sysroot argument rules.
 - `ar_files`, `as_files`, `compiler_files`, `coverage_files`, `dwp_files`,
   `linker_files`, `objcopy_files`, `strip_files`: the file groups that the
-  generated `cc_toolchain` uses for the matching action inputs. The
+  generated toolchain uses for the matching tools. The
   `coverage_files` group needs to contain the `gcov` binary and its runtime
   dependencies. The extension adds the generated `gcov_wrapper` script itself.
 

@@ -30,6 +30,6 @@ cc_args(
 cc_feature(
     name = "includes",
     args = [":includes_args"],
-    feature_name = "includes",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:includes",
     visibility = ["//visibility:public"],
 )

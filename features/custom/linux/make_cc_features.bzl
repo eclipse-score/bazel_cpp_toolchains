@@ -14,7 +14,7 @@
 _LINUX_FEATURES = [
     ("@score_bazel_cpp_toolchains//features/native/markers:no_legacy_features", True),
     (":compiler_library_search_paths", True),  # per-instance, see templates/BUILD.template
-    ("@score_bazel_cpp_toolchains//features/native/markers:dbg", False),  # Bazel auto-toggles via -c dbg
+    ("@score_bazel_cpp_toolchains//features/native/markers:dbg", False),
     ("@score_bazel_cpp_toolchains//features/native/unfiltered_compile_flags", True),
     ("@score_bazel_cpp_toolchains//features/native/markers:gnu11", False),  # opt-in
     ("@score_bazel_cpp_toolchains//features/native/markers:c_std_c99", False),  # opt-in
@@ -49,7 +49,9 @@ _LINUX_FEATURES = [
     ("@score_bazel_cpp_toolchains//features/native/fully_static_link", False),  # opt-in
     (":sysroot_link_flags", True),  # per-instance, see templates/BUILD.template
     ("@score_bazel_cpp_toolchains//features/native/use_pthread", True),
-    ("@score_bazel_cpp_toolchains//features/native/markers:opt", False),  # Bazel auto-toggles via -c opt
+    ("@score_bazel_cpp_toolchains//features/native/markers:opt", False),
+    ("@score_bazel_cpp_toolchains//features/native/markers:fastbuild", False),
+    ("@score_bazel_cpp_toolchains//features/native/markers:static_link_cpp_runtimes", False),
     ("@score_bazel_cpp_toolchains//features/native/markers:supports_dynamic_linker", True),
     ("@score_bazel_cpp_toolchains//features/native/markers:supports_pic", True),
     ("@score_bazel_cpp_toolchains//features/native/pic", True),

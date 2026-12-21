@@ -34,6 +34,6 @@ cc_args(
 cc_feature(
     name = "per_object_debug_info",
     args = [":per_object_debug_info_args"],
-    feature_name = "per_object_debug_info",
+    overrides = "@rules_cc//cc/toolchains/features/legacy:per_object_debug_info",
     visibility = ["//visibility:public"],
 )

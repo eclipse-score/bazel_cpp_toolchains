@@ -82,3 +82,7 @@ def label_list_to_string(input_list):
         str: Formatted string
     """
     return "[{}]".format(", ".join(["\"{}\"".format(item) for item in input_list]))
+
+def string_list_to_string(input_list):
+    """Formats a list of strings as a Starlark list literal."""
+    return "[{}]".format(", ".join(["\"{}\"".format(item) for item in input_list]))
