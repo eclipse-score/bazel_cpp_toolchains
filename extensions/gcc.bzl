@@ -197,10 +197,6 @@ _attrs_tc = {
         default = False,
         doc = "Whether to use the default package from the version matrix, default set to False.",
     ),
-    "use_system_toolchain": attr.bool(
-        default = False,
-        doc = "TBD",
-    ),
     "version": attr.string(
         default = "",
         mandatory = False,
@@ -273,7 +269,6 @@ def _get_toolchains(tags):
             "tc_os": tag.target_os,
             "tc_runtime_ecosystem": tag.runtime_ecosystem,
             "use_default_package": tag.use_default_package,
-            "use_system_toolchain": tag.use_system_toolchain,
         }
         toolchains.append(toolchain)
     return toolchains
@@ -480,11 +475,6 @@ def _get_info(mctx):
         else:
             tc.update({"tc_identifier": ""})
 
-        # need to be sure not to link package in case of system toolchain.
-        if tc["use_system_toolchain"]:
-            _resolve_qnx_gcc_version(tc)
-            continue
-
         if tc["use_default_package"]:
             _append_unique_package(packages, _create_and_link_sdp(tc))
 
@@ -550,7 +540,6 @@ def _impl(mctx):
             license_info_variable = toolchain_info["tc_license_info_variable"],
             license_info_value = toolchain_info["tc_license_info_url"],
             license_path = toolchain_info["tc_license_path"],
-            sdk_version = toolchain_info["sdk_version"],
             sdp_version = toolchain_info["sdp_version"],
             tc_compiler_library_search_paths = toolchain_info["tc_compiler_library_search_paths"],
             tc_cpu = toolchain_info["tc_cpu"],
@@ -558,7 +547,6 @@ def _impl(mctx):
             tc_os = toolchain_info["tc_os"],
             tc_pkg_repo = toolchain_info["sdp_to_link"],
             tc_tool_suffix = _resolve_tool_suffix(toolchain_info),
-            tc_system_toolchain = toolchain_info["use_system_toolchain"],
             tc_runtime_ecosystem = toolchain_info["tc_runtime_ecosystem"],
             gcc_version = toolchain_info["gcc_version"],
             cc_toolchain_config = toolchain_info["cc_toolchain_config"],

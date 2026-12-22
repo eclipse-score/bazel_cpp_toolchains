@@ -80,9 +80,6 @@ Common package selection attributes:
   with this toolchain. Set it together with `use_default_package = False` to
   link a package declared with `gcc.sdp`. Setting it together with
   `use_default_package = True` is an error.
-- `use_system_toolchain` (boolean, default `False`): skips default package
-  linking. Its full system-toolchain behavior is not documented; check the
-  implementation before relying on it.
 
 Flag and runtime attributes (lists default to `[]` and strings to `""`):
 

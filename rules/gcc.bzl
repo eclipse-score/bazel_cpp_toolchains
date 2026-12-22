@@ -380,7 +380,6 @@ gcc_toolchain = repository_rule(
         "license_info_value": attr.string(doc = "License info value (custom settings)"),
         "license_info_variable": attr.string(doc = "License info variable name (custom settings)"),
         "license_path": attr.string(doc = "Lincese path"),
-        "sdk_version": attr.string(doc = "SDK version string"),
         "sdp_version": attr.string(doc = "SDP version string"),
         "tc_compiler_library_search_paths": attr.string_list(doc = "Additional search path which compiler needs."),
         "tc_cpu": attr.string(doc = "Target platform CPU."),
@@ -388,7 +387,6 @@ gcc_toolchain = repository_rule(
         "tc_os": attr.string(doc = "Target platform OS."),
         "tc_pkg_repo": attr.string(doc = "The label name of toolchain tarbal."),
         "tc_runtime_ecosystem": attr.string(doc = "Runtime ecosystem."),
-        "tc_system_toolchain": attr.bool(doc = "Boolean flag to state if this is a system toolchain"),
         "tc_tool_suffix": attr.string(doc = "Suffix appended to the package target names for tools (ar, gcov, strip), include directories (cxx_builtin_include_directories) and action file groups (ar_files, as_files, compiler_files, coverage_files, dwp_files, linker_files, objcopy_files, strip_files), e.g. `_x86_64` for QNX packages; empty for Linux packages."),
         "_cc_gcov_wrapper_script": attr.label(
             default = "@score_bazel_cpp_toolchains//templates:cc_gcov_wrapper.template",
